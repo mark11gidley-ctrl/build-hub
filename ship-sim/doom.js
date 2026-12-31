@@ -1,0 +1,78 @@
+'use strict';
+// The other ways ships are lost. Not a hole blown in the side: a cargo that slid, ice on the rigging, a tap left open, a boiler,
+// a squall, a load stacked too high. Each one works on her weight, her balance or her steel, and the sea finishes it.
+class Doom{
+  constructor(g){this.g=g;this.clear()}
+  clear(){this.cocks=[];this.fuse=[];this.crates=[];this.gust=null;this.gas=[];this.hose=null;this.turn=0;this.k=0;this.cue=null;if(this.fl){this.fl=0;if(this.g.S)this.g.S.P[32]=1}}
+  // the slow hours of a real flooding, run faster
+  haste(k){this.fl=1;this.g.S.P[32]=k}
+  back(){this.crates=this.crates.filter(c=>c.t<=this.g.S.P[9]);this.cocks=this.cocks.filter(c=>c.t0<=this.g.S.P[9]);this.fuse=[]}
+  // the ship under the finger, or the only one
+  pick(x,y){const{S,ships}=this.g,M=S.M,n=M.nearest(x,y,8+ships()[0].plan.L*.03),a=ships().filter(s=>!s.plan.berg);return n>=0?a.find(s=>n>=s.n0&&n<s.n1)||null:null}
+  // what a sideways lever does to her: metres of lever over the metacentric height is the tangent of the list
+  gm(s){return Math.max(.12,this.g.S.gmt[s.slot])}
+  area(s){if(s.wa)return s.wa;const p=s.plan,D=p.dx;let A=0,h=0;for(const c of s.cells){const y=(c.j+.5)*D-p.wl;if(y>0){A+=D*D;h+=D*D*y}}for(const m of p.masts||[]){const w=p.style==='wood'&&p.L>12&&!p.paint.oars?m.h*m.h*.75:m.h*.5;A+=w;h+=w*(m.y+m.h*.5-p.wl)}return s.wa=[A,A?h/A+p.wl*.5:0]}
+  wind(s,v){const[A,h]=this.area(s);return Math.sign(v)*.5*1.225*1.15*v*v*A*h/(s.mass*1000*9.81)}
+  low(s,f){// the lowest room of each stretch of her length
+    const p=s.plan,S=this.g.S,o=[];for(const u of f){const i=Math.round(u*p.W);let b=-1;for(let j=0;j<p.H&&b<0;j++)for(const q of[0,1,-1,2,-2]){const k=j*p.W+i+q,c=s.cid[k];if(c>=0&&![5,6,8].includes(S.ctype[s.c0+c])&&S.cst[s.c0+c]===1){b=s.c0+c;break}}if(b>=0)o.push(b)}return o}
+  tap(id,x,y,size){const g=this.g,{S,say,snd,ships,mach,note}=g,M=S.M;
+    if(id==='gust'){this.gust={t:0,d:x>g.R.cam.x?-1:1,v:[0,30,38,47][size]};snd.shot('deep',.6,.7);return say(`A ${this.gust.v} m/s squall from ${x>g.R.cam.x?'the right':'the left'}`)}
+    if(id==='froth'){if(this.gas.length>2)return;this.gas.push({x,t:0,r:(14+g.L()*.10)*(.7+size*.3),l:26});return say('Gas is coming up from the seabed')}
+    const s=this.pick(x,y);if(!s)return say('Tap a ship');const p=s.plan,L=p.L,n=M.nearest(x,y,30);
+    if(id==='scut'){if(s.scut)return say('Her sea cocks are already open');s.scut=1;const t0=S.P[9];for(const c of this.low(s,[.16,.26,.36,.46,.56,.66,.76,.86]))this.cocks.push({c,s,a:.45*size*Math.max(.12,Math.min(1.4,L/180)),t0,q:0});const m=[0,2,4,7][size];for(let i=0;i<m;i++){const c=this.low(s,[.2+.62*(i+.5)/m])[0];if(c!==undefined)this.fuse.push({c,t:3+i*1.7,r:2.2+L*.011,k:'charge'})}M.setdoors(1);snd.shot('groan',.5,1);say('Sea cocks open, doors open, charges lit')}
+    else if(id==='shift'){const d=Math.abs(S.roll[s.slot])>.02?Math.sign(S.roll[s.slot]):s.shd||(s.shd=Math.random()<.5?-1:1);s.shift=(s.shift||0)+d*.09*this.gm(s)*size;snd.shot('scrape',.8,.5);snd.shot('boom',.3,1.6);const deg=Math.round(Math.atan(Math.abs(s.shift)/this.gm(s))*57.3);note(`Her cargo has slid. That alone lists her about ${deg}°`)}
+    else if(id==='rime'){}
+    else if(id==='stack'){if(n<0)return;const t=s.mass*.02*size,top=this.top(s,S.nx[n]);if(top<0)return say('No deck there');if((s.xtra||0)>s.mass*.9)return say('There is nowhere left to put it');for(const q of[0,1,2,3])S.nm[S.cn[top*4+q]]+=t*1000/p.beam/4;s.xtra=(s.xtra||0)+t;const k=this.crates.filter(c=>c.c===top).length;this.crates.push({c:top,k,t:S.P[9],h:Math.random(),t_:t});for(let q=0;q<4;q++)S.nvy[S.cn[top*4+q]]-=.35;snd.shot('clang',.6,.55);g.wipe();say(`${Math.round(s.xtra).toLocaleString('en-US')} t of extra cargo on deck`)}
+    else if(id==='boil'){const b=(s.parts||[]).filter(q=>q.k==='boiler'&&q.hp>0);if(!b.length)return say('No boilers left aboard');let q=b[0],bd=1e9;for(const o of b){const d=Math.abs(S.ccx[o.c]-x);if(d<bd){bd=d;q=o}}const c=q.c;note(`${q.n}: the water is gone and the plates are red hot`);snd.shot('steam',.9,1.7);mach.jet(s,q,4,1.3);this.fuse.push({c,t:3.2,k:'boiler',q,s})}
+    else if(id==='mag'){const r=s.guns.length?s.guns:null;if(!r&&!p.ammo)return say('She carries no ammunition');let c=-1,bd=1e9;for(const o of r||[{n}]){const d=Math.abs(S.nx[o.n]-x);if(d<bd){bd=d;c=o.n}}const X=S.nx[c],u=this.under(s,X);if(u<0)return;note('Fire in the magazine passages',1);this.fuse.push({c:u,t:7,k:'mag',r:(8+L*.055)*(.75+size*.25),s})}
+    else if(id==='vapor'){const c=this.under(s,x,y);if(c<0)return say('Tap the hull');this.fuse.push({c,t:.6,k:'vapor',r:(5+L*.035)*(.75+size*.25),s});snd.shot('steam',.3,2)}
+    else if(id==='limpet'){const X=S.nx[n];let b=-1,bd=1e9;for(let i=s.n0;i<s.n1;i++){const d=Math.abs(S.nx[i]-X);if(d<p.dx*1.2&&S.ny[i]<bd&&!S.ngone[i]){bd=S.ny[i];b=i}}if(b<0||bd>M.etaAt(X)-1)return say('It has to go below the waterline');if(this.fuse.filter(f=>f.k==='limpet').length>7)return say('Eight mines is all the swimmers carry');this.fuse.push({n:b,t:12,k:'limpet',r:(4.5+L*.026)*[0,1,1.35,1.8][size]});say('Mine fixed under her. Twelve seconds')}}
+  top(s,X){const S=this.g.S;let b=-1,by=-1e9;for(let c=s.c0;c<s.c1;c++)if(S.cst[c]===1&&S.ctype[c]!==7&&Math.abs(S.ccx[c]-X)<s.plan.dx*.75&&S.ccy[c]>by){by=S.ccy[c];b=c}return b}
+  under(s,X,Y){const S=this.g.S;let b=-1,bd=1e9;for(let c=s.c0;c<s.c1;c++)if(S.cst[c]===1&&S.ctype[c]!==7&&Math.abs(S.ccx[c]-X)<s.plan.dx*.9){const d=Y===undefined?Math.abs(s.cells[c-s.c0].j*s.plan.dx-s.plan.dx*2.2):Math.abs(S.ccy[c]-Y);if(d<bd){bd=d;b=c}}return b}
+  // spray that freezes where it lands: tonnes of it, all of it high up, and most of it on whatever stands thinnest
+  rime(x,y,size,dt){const{S,say,g}=this.g,M=S.M,s=this.pick(x,y)||this.g.ships()[0];if(!s||s.plan.berg)return;const t=s.mass*.008*size*dt;this.ice(s,t);if(this.k%50===0&&s.ice>.5)say(`${Math.round(s.ice).toLocaleString('en-US')} t of ice on her`)}
+  ice(s,t){const S=this.g.S,M=S.M;if((s.ice||0)>s.mass*.6)return;if(!s.hi){s.hi=[];let W=0;for(let i=s.n0;i<s.n1;i++){const k=i-s.n0,h=s.Y0[k]-s.plan.wl;if(h>1){const w=h*(s.hi.length?1:1);s.hi.push([i,w]);W+=w}}s.hW=W}const k=t*1000/s.plan.beam/s.hW;for(const[i,w]of s.hi)if(!S.ngone[i]&&S.ny[i]>M.etaAt(S.nx[i])+.5)S.nm[i]+=w*k;s.ice=(s.ice||0)+t}
+  step(dt){const g=this.g,{S,snd,R,say,note,boom,mach}=g,M=S.M;this.k++;
+    const w=this.gust;let v=S.P[4];if(w){w.t+=dt;const u=Math.min(1,w.t/2.5)*Math.min(1,Math.max(0,(24-w.t)/5));v=v*(1-u)+w.d*w.v*u*(1+.13*Math.sin(w.t*2.1)+.08*Math.sin(w.t*5.3));if(this.k%2===0){const W=innerWidth/R.cam.z;for(let i=0;i<4;i++){const X=R.cam.x+(Math.random()-.5)*W*1.2;M.jemit(X,M.etaAt(X)+.3+Math.random()*Math.random()*9,v*.8,1.5*Math.random(),1.2,.5+Math.random()*1.1,1)}}if(this.k%90===1)snd.shot('deep',.35,1.5);if(w.t>24)this.gust=null}
+    // wind on her side, cargo that has moved, and the outward lean of a hard turn all pull the same way: on her balance
+    for(const s of g.ships()){if(s.plan.berg||S.gmt[s.slot]<=0)continue;const r=S.roll[s.slot],p=s.plan;if(Math.abs(r)>.42&&!s.slid&&(p.load||p.oil||p.L>100)&&!s.split){s.slid=1;s.shift=(s.shift||0)+Math.sign(r)*(.16+1.6*(s.xtra||0)/s.mass)*this.gm(s);if(Math.abs(S.ny[S.i32('refA',8)[s.slot]])<p.L)note('Everything loose has slid to the low side');snd.shot('scrape',.9,.45);snd.shot('crush',.6,.7)}
+      // far enough over and the sea finds the ventilators, the doors and the stairwells
+      if(Math.abs(r)>.56&&!p.paint.sub&&!p.paint.cross&&!s.split){const u=Math.min(1.4,(Math.abs(r)-.56)/.45);for(let q=0;q<3;q++){const c=s.c0+(Math.random()*(s.c1-s.c0)|0),k=s.cells[c-s.c0];if(k.z!==1||S.cst[c]!==1||S.cfill[c]>.9)continue;const X=S.ccx[c],e=M.etaAt(X);if(S.ccy[c]>e+p.beam*.5*Math.abs(Math.sin(r)))continue;M.pour(X,S.ccy[c],p.dx*2,s.mass*.007*u*dt)}}
+      S.hext[s.slot]=Math.max(-5,Math.min(5,this.wind(s,v)*Math.cos(r)**2*.8+(s.shift||0)+(s.slot===0?this.turn:0)+(s.hv||0)+(s.tn||0)*Math.min(1.6,this.gm(s)*1.2+.12)))}
+    for(const c of this.cocks){if(S.cst[c.c]!==1)continue;const x=S.ccx[c.c],y=S.ccy[c.c],e=M.etaAt(x),lv=S.cfill[c.c]>.05?Math.max(S.clv[c.c],y):y,h=e-lv;if(h<.15)continue;const q=.6*c.a*Math.sqrt(19.6*h)*1.025*dt*Math.min(6,S.P[32]);c.q+=M.pour(x,y,c.s.plan.dx*2.5,q);if(this.k%5===0&&R.view!==1)M.jemit(x+(Math.random()-.5),y-.4,(Math.random()-.5)*5,4+Math.random()*4,.5,.4+Math.random()*.5,5)}
+    for(const f of this.fuse){f.t-=dt;const c=f.c,x=f.n!==undefined?S.nx[f.n]:S.ccx[c],y=f.n!==undefined?S.ny[f.n]-.4:S.ccy[c];
+      if(f.k==='mag'&&f.t>0){M.warm(x,y,6,900,.05);if(this.k%3===0){const T=this.top(f.s,x);if(T>=0){const Y=S.ccy[T]+f.s.plan.dx;if(Y>M.etaAt(x)){M.jemit(x+(Math.random()-.5)*4,Y,(Math.random()-.5)*4,18+22*(1-f.t/7),.7,1.8+Math.random()*1.6,3);M.jemit(x,Y,(Math.random()-.5)*8,14+Math.random()*24,.8,.16,4)}}}if(this.k%28===0)snd.shot('steam',.5,.7)}
+      if(f.t>0)continue;f.x=1;if(c!==undefined&&S.cst[c]!==1)continue;
+      if(f.k==='boiler'){mach.hurt(f.q,f.s,3,0,'dry');boom(x,y,4.5+f.s.plan.L*.017,1)}
+      else if(f.k==='mag'){f.s.blown=1;boom(x,y,f.r,1);boom(x+(Math.random()-.5)*8,y+4,f.r*.6,1);note('Her magazine has gone up',1);for(let i=0;i<60;i++){const a=(Math.random()-.5)*1.5,q=30+Math.random()*50;M.jemit(x,y+f.r*.6,Math.sin(a)*q,Math.cos(a)*q,1.6+Math.random()*1.5,.2+Math.random()*.4,4)}R.flash=Math.max(R.flash,.9);R.shake=Math.max(R.shake,2.4)}
+      else if(f.k==='vapor'){boom(x,y,f.r,1);note('The gas in her tank went off',1)}
+      else if(f.k==='limpet')boom(x,y,f.r);
+      else boom(x,y-1,f.r,1)}
+    this.fuse=this.fuse.filter(f=>!f.x);
+    for(const q of this.gas){q.t+=dt;const k=Math.min(1,q.t/4,(q.l-q.t)/4),e=M.etaAt(q.x),f=M.floorAt(q.x);if(k<=0)continue;for(const s of g.ships())for(let i=s.n0;i<s.n1;i++){const d=Math.abs(S.nx[i]-q.x);if(d<q.r&&S.ny[i]<e+1)S.nvy[i]-=9.81*S.P[18]*.55*k*(1-d*d/(q.r*q.r))*dt}
+      for(let i=0;i<7;i++){const u=(Math.random()+Math.random()-1)*q.r,X=q.x+u,b=Math.max(f+2,e-70);M.jemit(X,b+(e-b)*Math.random(),(Math.random()-.5)*4,9,1.6,1+Math.random()*2.6,0);M.jemit(X,M.etaAt(X)+.3,(Math.random()-.5)*7,3+Math.random()*6*k,.8,1+Math.random()*1.6,5)}if(this.k%6===0)M.osplash(q.x+(Math.random()-.5)*q.r*1.4,5,.35*k);if(this.k%40===0)snd.shot('splash',.4,.5)}
+    this.gas=this.gas.filter(q=>q.t<q.l);
+    // fire hoses: what goes on to put a fire out stays aboard, high up
+    const o=this.hose;if(o&&o.s&&S.cst){o.t+=dt;if(o.q<o.max&&o.t>2){const s=o.s;for(const u of o.at){const c=s.c0+u;if(S.cst[c]!==1)continue;o.q+=M.pour(S.ccx[c],S.ccy[c],s.plan.dx*3,o.rate*dt/o.at.length);const X=S.ccx[c],Y=S.ccy[c]+7;for(let k=0;k<2;k++){const f=Math.random();M.jemit(X+o.d*(1-f)*46,Y+15*(1-f*f),-o.d*30,-13*f,.5,.4+Math.random()*.5,1)}M.douse(X,Y-6,6)}s.shift=o.q/s.mass*s.plan.beam*.13*o.d}if(this.k%400===0&&o.q>50)note(`${Math.round(o.q).toLocaleString('en-US')} t of hose water aboard`)}
+    if(this.cue){this.cue.t+=dt;this.cue.f(this.cue,dt)}}
+  // where ice and stacked cargo show
+  draw(R,cx,z){const S=this.g.S,M=S.M;if(this.cue&&this.cue.draw)this.cue.draw(R,cx);
+    for(const f of this.fuse){const x=(f.n!==undefined?S.nx[f.n]:S.ccx[f.c])-cx,y=f.n!==undefined?S.ny[f.n]-.4:S.ccy[f.c];if(f.k==='limpet'){R.line(x-.5,y,x+.5,y,.55,.16,.18,.17);if((f.t*3|0)%2)R.line(x,y-.5,x,y-.49,.22,1,.25,.12,1)}else if((f.k==='boiler'||f.k==='charge')&&R.view!==1)R.line(x,y,x,y+.01,.6+.3*Math.sin(f.t*20),1,.45,.12,1)}
+    for(const c of this.crates){if(S.cst[c.c]!==1)continue;const q=c.c*4,a=S.cn[q+3],b=S.cn[q+2],D=Math.hypot(S.nx[b]-S.nx[a],S.ny[b]-S.ny[a])||1,ux=(S.nx[b]-S.nx[a])/D,uy=(S.ny[b]-S.ny[a])/D,h=Math.max(1.3,D*.72),mx=(S.nx[a]+S.nx[b])/2-cx,my=(S.ny[a]+S.ny[b])/2,o=h*(c.k+.5),X=mx-uy*o,Y=my+ux*o,w=D*.5-h*.44,C=[[.55,.22,.15],[.16,.33,.42],[.62,.47,.16],[.25,.36,.24]][c.h*4|0];R.line(X-ux*w,Y-uy*w,X+ux*w,Y+uy*w,h*.44,...C);R.line(X-ux*(w+h*.3)+uy*h*.36,Y-uy*(w+h*.3)-ux*h*.36,X+ux*(w+h*.3)+uy*h*.36,Y+uy*(w+h*.3)-ux*h*.36,h*.07,C[0]*.5,C[1]*.5,C[2]*.5);R.line(X-uy*h*.4,Y+ux*h*.4,X+uy*h*.4,Y-ux*h*.4,h*.04,C[0]*.6,C[1]*.6,C[2]*.6)}
+    for(const s of this.g.ships()){if(!(s.ice>0))continue;R.on(s);R.rz=.9;const k=Math.min(1,s.ice/(s.mass*.10)),r=.10+k*.55*Math.min(1.4,s.plan.dx);for(let c=s.c0;c<s.c1;c++){if(S.cst[c]!==1)continue;const y=S.ccy[c];if(s.cells[c-s.c0].j*s.plan.dx<s.plan.wl+.5||y<M.etaAt(S.ccx[c])+.4)continue;const e=S.ce[c*4+2];if(e<0||S.ecB[e]>=0&&S.cst[S.ecB[e]]===1)continue;const a=S.cn[c*4+3],b=S.cn[c*4+2],h=(c*.618)%1,x0=S.nx[a]-cx,y0=S.ny[a],x1=S.nx[b]-cx,y1=S.ny[b];R.line(x0,y0+r*.3,x1,y1+r*.3,r*(.8+.4*h),.80,.88,.93);for(let i=0;i<3;i++){const u=(i+h)/3,l=(.5+((c*7+i*3)%5)*.35)*k*2.4;R.line(x0+(x1-x0)*u,y0+(y1-y0)*u,x0+(x1-x0)*u,y0+(y1-y0)*u-l,r*.28,.74,.85,.93)}}
+      const n=M.buildr();for(let i=0;i<n;i++){const q=i*4;if(S.rkind[i]!==6&&S.rkind[i]!==10)continue;if(Math.min(S.rpos[q+1],S.rpos[q+3])<M.etaAt(S.rpos[q]+cx))continue;R.line(S.rpos[q],S.rpos[q+1],S.rpos[q+2],S.rpos[q+3],.04+k*.12,.78,.87,.93)}R.rl=null}}
+}
+// hint, icon, name
+const SINK=[['scut','Scuttle','M3 15h18l-3 6H6zM12 3v8M8 8l4 4 4-4','Opens the sea cocks and lights charges along her keel. 52 German warships went down by their own crews’ hands at Scapa Flow in 1919.'],
+['shift','Slide cargo','M3 18L21 13M6 16V9l6-2v7M13 13V8l5-1v5','Each tap slides her load to one side. Loose barley did it to the Pamir in 1957.'],
+['rime','Icing','M12 2v20M3 7l18 10M21 7L3 17M12 6l-2-2M12 6l2-2M12 18l-2 2M12 18l2 2','Hold. Spray freezes on everything above water and makes her top-heavy. It rolled two trawlers over off Iceland in January 1955.'],
+['stack','Overload','M4 20h16M6 20v-5h5v5M13 20v-5h5v5M9 15v-5h6v5M12 8V3M10 5l2-2 2 2','Tap a deck to pile on more cargo. The Sewol was carrying far too much, stacked high, when she rolled over in 2014.'],
+['boil','Burst boiler','M5 8h11a4 5 0 0 1 0 10H5zM5 8v10M9 5V3M13 5V3M19 6l2-2M20 20l2 1','Lets a boiler run dry. Three of the four on the riverboat Sultana burst in 1865.'],
+['mag','Magazine','M8 21V9l4-6 4 6v12zM8 13h8M4 6l2 2M20 6l-2 2','Fire reaches the ammunition. Seven seconds. HMS Hood broke in two like this in 1941.'],
+['vapor','Tank gas','M4 9h16v10H4zM8 9V6h3v3M9 14l2-2 2 3 2-2M15 5l2-2M18 7l3-1','Oil vapor in an empty tank, and a spark. It tore open three supertankers in December 1969.'],
+['gust','Squall','M2 8h12a3 3 0 1 0-3-3M2 13h16a3 3 0 1 1-3 3M2 18h8','Tap the side it blows from. Under sail it can be over in a minute: the Marques went down that fast in 1984.'],
+['limpet','Limpet mine','M4 12a8 6 0 0 1 16 0zM8 12v3M16 12v3M12 6V3M3 19c3-2 6 2 9 0s6 2 9 0','Tap where swimmers should fix a mine under her. Two battleships were put on the bottom of Alexandria harbor this way in 1941.'],
+['rev','Runaway engine','M12 7a5 5 0 1 0 .1 0M12 3v4M12 17v4M3 12h4M17 12h4M5 5l3 3M16 16l3 3M20 4l-4 1 3 3','The governor fails and the engine takes all the steam it can get. It spins up until something flies off, and that goes through the hull. With the shaft gone it happens faster.'],
+['jam','Jam the rudder','M5 4v16M5 8h8l5 4-5 4H5M15 4l4 4M19 4l-4 4','Tap to jam it hard over, tap again to free it. At speed she turns, and a ship in a hard turn leans outward. A jammed rudder finished the Bismarck in 1941.'],
+['open','Open ports','M3 8h18v9H3zM6 11h3v3H6zM11 11h3v3h-3zM16 11h3v3h-3zM2 21c3-2 6 2 9 0s6 2 9 0','Opens every port near her waterline. Nothing happens until she leans. The Vasa went down like this in 1628, twenty minutes into her first trip.'],
+['froth','Gas blowout','M3 7c3-2 6 2 9 0s6 2 9 0M8 12h.1M14 11h.1M11 15h.1M16 16h.1M7 18h.1M12 20h.1','Gas boils up and the froth is too light to hold her. Proven with models in a tank, never for certain at sea.']];

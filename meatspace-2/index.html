@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MEATSPACE 2</title>
+<meta name="description" content="MEATSPACE 2, a 3D gore sandbox with realistic human bodies on an active ragdoll: play as a fighter with fists, blade, pistol and 34 powers, real wounds, running blood, coughing blood and dismemberment">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#1b1e24;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#e8e8ea;touch-action:none;-webkit-user-select:none;user-select:none}
+  canvas{display:block;position:relative;z-index:0}
+  #top,#tools,#load{z-index:4}
+  #top{position:fixed;top:max(8px,env(safe-area-inset-top));left:8px;right:8px;display:flex;gap:6px;align-items:center;pointer-events:none}
+  #brand{font-weight:800;letter-spacing:.08em;font-size:13px;padding:6px 10px;border-radius:8px;background:rgba(10,10,12,.55);backdrop-filter:blur(6px)}
+  #brand b{color:#e0303a}
+  #load{position:fixed;top:calc(max(8px,env(safe-area-inset-top)) + 44px);left:50%;transform:translateX(-50%);font-size:12px;max-width:80vw;text-align:center;padding:5px 10px;border-radius:8px;background:rgba(10,10,12,.55);pointer-events:none}
+  #load:empty{display:none}
+  #brand{white-space:nowrap}
+  #acts{margin-left:auto;display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end;pointer-events:auto}
+  #tools{position:fixed;bottom:max(10px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;gap:5px;padding:5px;border-radius:12px;background:rgba(10,10,12,.55);backdrop-filter:blur(6px)}
+  button{font:600 12px system-ui,sans-serif;color:#e8e8ea;background:rgba(40,42,48,.85);border:1px solid rgba(255,255,255,.08);border-radius:8px;padding:8px 10px;min-width:44px;cursor:pointer}
+  button.on{background:#b3202b;border-color:#e0303a}
+  .playb{background:#b3202b;border-color:#ff5560;font-weight:800}
+  #tools button{padding:9px 11px;flex:none}
+  #tools{width:max-content;max-width:96vw;overflow-x:auto;scrollbar-width:none;touch-action:pan-x}
+  #tools .pbtn{background:#3a1a4a;border-color:#7a3aa0}#tools .pbtn.on{background:#6a2a9a}
+  #pw{position:fixed;left:50%;bottom:calc(max(10px,env(safe-area-inset-bottom)) + 52px);transform:translateX(-50%);width:min(760px,94vw);max-height:58vh;overflow:auto;display:none;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:6px;padding:8px;border-radius:12px;background:rgba(12,12,14,.88);backdrop-filter:blur(8px);z-index:5}
+  #pw.open{display:grid}#pw{touch-action:pan-y}
+  .pw{text-align:left;padding:8px 9px;line-height:1.25}.pw b{display:block;font-size:13px}.pw i{font-style:normal;color:#c86bff;font-size:9.5px;letter-spacing:.07em;text-transform:uppercase}.pw span{display:block;font-weight:400;font-size:10.5px;opacity:.72;margin-top:3px}
+  @media (max-height:460px){#pw{max-height:66vh;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.pw span{display:none}}
+  #acts .morebtn{display:none}
+  @media (max-width:900px),(max-height:500px){#acts .morebtn{display:inline-block}#acts:not(.open) button:not(.playb):not(.morebtn){display:none}body.menu #acts button{display:inline-block}body.menu #acts .morebtn{display:none}}
+  @media (max-width:560px){button{padding:7px 8px;font-size:11px}#tools button{padding:8px 8px}}
+</style>
+<script type="importmap">
+{ "imports": { "three": "./lib/three.module.js", "three/addons/": "./lib/jsm/" } }
+</script>
+</head>
+<body>
+<div id="top">
+  <div id="brand">MEAT<b>SPACE</b> 2</div>
+  <div id="load">Loading…</div>
+  <div id="acts">
+    <button data-act="play" class="playb">▶ Play</button>
+    <button id="more" class="morebtn" aria-label="More">☰ More</button>
+    <button data-act="man">+ Man</button>
+    <button data-act="woman">+ Woman</button>
+    <button data-act="walk">Walk</button>
+    <button data-act="slow">Slow-mo</button>
+    <button data-act="crowd">+ Crowd</button>
+    <button data-act="brawl">Brawl</button>
+    <button data-act="guns">Gunfight</button>
+    <button data-act="shapes">Bones</button>
+    <button data-act="reset">Reset</button>
+  </div>
+</div>
+<div id="pw"></div>
+<div id="tools"></div>
+<script type="module" src="./js/main.js"></script>
+</body>
+</html>

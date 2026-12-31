@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tiny AI lab</title>
+<meta name="description" content="Tiny AI lab is an app where you train small neural nets on your own device and watch them learn. Four labs sort painted points, fit a drawn curve, read handwriting and invent words, with live neuron maps, loss charts, hand-editable weights and 12 challenges. Ice blue and ink with hot pink, dark at night. A neural network playground or machine learning sandbox.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Tiny AI lab</h1>
+  <nav id="tabs" aria-label="Labs">
+    <a href="#shapes" id="tab-shapes"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="8" r="3.5"/><circle cx="17" cy="16" r="3.5"/><path d="M4 21C10 18 14 6 20 3"/></svg><span>Shapes</span></a>
+    <a href="#curve" id="tab-curve"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 14c4-14 7-12 10-2s6 10 10-3"/></svg><span>Curve</span></a>
+    <a href="#digits" id="tab-digits"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19zM13 7l4 4"/></svg><span>Writing</span></a>
+    <a href="#words" id="tab-words"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18L8 6l5 12M5 14h6M21 18v-7M21 14.500a3 3.500 0 1 0 0 .1"/></svg><span>Words</span></a>
+    <a href="#challenges" id="tab-challenges"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 22V3h12l-3 4.500L18 12H6"/></svg><span>Challenges</span></a>
+  </nav>
+</header>
+
+<main id="lab">
+  <div class="left">
+    <section id="stage" aria-label="What the net is doing">
+      <div class="view"><canvas id="view"></canvas><ul id="fresh" hidden></ul></div>
+      <div class="side" id="side"></div>
+      <div class="drive">
+        <button id="play" class="hot">Pause</button>
+        <button id="one" title="One training step">Step</button>
+        <button id="again" title="New random weights">Restart</button>
+        <label class="pick"><span class="vh">Speed</span><select id="speed"><option value="4">Slow</option><option value="40">Watch</option><option value="400">Fast</option><option value="0">Flat out</option></select></label>
+      </div>
+      <div id="flag" role="status" hidden></div>
+    </section>
+    <section id="p-health"><p id="say"></p><canvas id="chart" role="img" aria-label="Loss as training goes on"></canvas>
+      <div class="row tight"><button id="pin">Pin this run</button><label class="tick"><input type="checkbox" id="logy"> Log scale</label></div>
+      <div id="pins"></div></section>
+  </div>
+  <div class="right">
+    <section id="p-lab"></section>
+    <section id="p-net"></section>
+    <section id="p-data"></section>
+    <section id="p-set"></section>
+    <section id="p-more"><h2>Take it with you</h2><p>Copies this net, weights included, as a Python script that needs only NumPy.</p><button id="py">Copy as Python</button> <span id="pysay" role="status"></span></section>
+  </div>
+</main>
+
+<main id="goals" hidden></main>
+<script src="engine.js"></script>
+<script src="words.js"></script>
+<script src="labs.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

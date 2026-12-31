@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Electronics Tool List</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: practical, upbeat, a workbench shopping list
+   IDEA: a printed parts-bin packing slip laid on a blue silicone repair mat
+   PICTURE: the checklist itself, with a budget gauge like a meter readout
+   COLOUR and TYPE: mat blue dominant, solder silver support, hot orange accent; Archivo + Inter
+   LAYOUT: modest title, gauge, list of item cards, optional add-ons, copy button */
+:root{color-scheme:light dark;
+--bg:light-dark(#1d4f91,#0c1f3a);
+--mat:light-dark(#215aa3,#102a4d);
+--grid:light-dark(rgba(255,255,255,.09),rgba(255,255,255,.06));
+--card:light-dark(#ffffff,#16263d);
+--ink:light-dark(#111a26,#e9eef5);
+--soft:light-dark(#5a6677,#9fb0c6);
+--line:light-dark(#dbe2ea,#263a57);
+--accent:#ff6a2b;--ok:#2fbf71;--onbg:#ffffff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;
+background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:28px 28px}
+.wrap{max-width:760px;margin:0 auto;padding:clamp(24px,4vw,48px) max(4vw,14px) 56px}
+h1{font:800 clamp(30px,6vw,44px)/1.05 Archivo,sans-serif;color:var(--onbg);margin:0 0 6px;text-wrap:balance}
+.sub{color:rgba(255,255,255,.82);margin:0 0 22px;font-size:15px}
+.gauge{background:var(--card);border-radius:16px;padding:18px 18px 16px;box-shadow:0 10px 30px rgba(0,0,0,.25);margin-bottom:18px}
+.read{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.total{font:800 clamp(34px,8vw,48px)/1 Archivo,sans-serif;white-space:nowrap}
+.left{font-weight:600;white-space:nowrap}
+.bar{height:14px;border-radius:99px;background:var(--line);margin-top:12px;overflow:hidden}
+.fill{height:100%;width:0;background:var(--ok);border-radius:99px;transition:width .35s ease,background .35s}
+.over .fill{background:var(--accent)}.over .left{color:var(--accent)}
+.note{font-size:13px;color:var(--soft);margin:8px 0 0}
+h2{font:700 20px/1.2 Archivo,sans-serif;color:var(--onbg);margin:26px 0 10px}
+.list{display:grid;gap:10px}
+.item{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:4px 12px;align-items:start;background:var(--card);border-radius:14px;padding:14px;box-shadow:0 4px 14px rgba(0,0,0,.18);transition:opacity .2s}
+.item.off{opacity:.62}
+.chk{width:44px;height:44px;display:grid;place-items:center;cursor:pointer}
+.chk input{width:24px;height:24px;accent-color:var(--accent);cursor:pointer}
+.name{font:700 17px/1.3 Archivo,sans-serif;margin:0}
+.why{margin:3px 0 8px;color:var(--soft);font-size:14.5px}
+.price{font:700 18px/1.3 Archivo,sans-serif;white-space:nowrap;text-align:right;padding-top:1px}
+.buy{grid-column:2/4;display:flex;gap:8px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:10px;font:600 15px Inter,sans-serif;text-decoration:none;border:0;cursor:pointer}
+.amz{background:#ffd814;color:#111}
+.amz:hover{background:#f7ca00}
+.btn:focus-visible,.chk input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.tag{font-size:12.5px;font-weight:600;color:var(--soft);align-self:center}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}
+.copy{background:var(--accent);color:#fff}
+.ghost{background:rgba(255,255,255,.14);color:#fff}
+.toast{color:#fff;font-size:14px;align-self:center;min-height:1em}
+.foot{color:rgba(255,255,255,.75);font-size:13px;margin-top:22px}
+@media(max-width:520px){.item{grid-template-columns:40px minmax(0,1fr) auto;padding:12px}.chk{width:40px}.buy{grid-column:1/4}.buy .btn{flex:1}}
+@media(prefers-reduced-motion:reduce){.fill,.item{transition:none}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <h1>Electronics tool list</h1>
+  <p class="sub">Tools to take apart, build, and solder computers and electronics, kept under a $150 budget before tax.</p>
+
+  <section class="gauge" id="gauge" aria-live="polite">
+    <div class="read">
+      <div class="total" id="total">$0</div>
+      <div class="left" id="left">$150 left</div>
+    </div>
+    <div class="bar"><div class="fill" id="fill"></div></div>
+    <p class="note">Check or uncheck items and the total updates. Prices were checked Nov 30, 2026, and will change on Amazon.</p>
+  </section>
+
+  <h2>The core kit</h2>
+  <div class="list" id="core"></div>
+
+  <h2>Optional add-ons and swaps</h2>
+  <div class="list" id="extra"></div>
+
+  <div class="actions">
+    <button class="btn copy" id="copyBtn" type="button">Copy checked list</button>
+    <button class="btn ghost" id="resetBtn" type="button">Reset</button>
+    <span class="toast" id="toast"></span>
+  </div>
+
+  <p class="foot">Each yellow button opens an Amazon search for that item. To save one to an Amazon list, open it and tap “Add to List.”</p>
+</main>
+
+<script>
+{
+const A = q => 'https://www.amazon.com/s?k=' + encodeURIComponent(q);
+const items = [
+  {id:'protech',g:'core',on:true,price:68,name:'iFixit Pro Tech Toolkit',
+   why:'Includes a 64-bit driver kit, spudgers, opening picks, tweezers, a suction cup, and an anti-static wrist strap. It covers PC builds and taking devices apart. Regular price is $80, and it often goes on sale for about $68.',q:'iFixit Pro Tech Toolkit'},
+  {id:'pinecil',g:'core',on:true,price:26,name:'Pinecil V2 soldering iron',
+   why:'A temperature-controlled USB-C iron that heats up in seconds. It costs $26 from the Pine64 store, and Amazon sellers usually charge about $36. Make sure it is the V2.',q:'Pinecil V2 soldering iron'},
+  {id:'am33d',g:'core',on:true,price:13,name:'AstroAI AM33D multimeter',
+   why:'A basic meter for checking voltage, continuity, and resistance. It is enough to test power supplies, batteries, and cables.',q:'AstroAI AM33D multimeter'},
+  {id:'solder',g:'core',on:true,price:15,name:'Soldering accessories kit',
+   why:'Look for a bundle that has 0.8mm rosin-core solder, desoldering wick, a solder sucker, and flux.',q:'soldering accessories kit rosin core solder desoldering pump wick flux'},
+  {id:'cutters',g:'core',on:true,price:12,name:'Flush cutters + wire stripper',
+   why:'Flush cutters trim component leads and zip ties. The stripper prepares wires for soldering.',q:'flush cutters wire stripper electronics set'},
+  {id:'mat',g:'core',on:true,price:10,name:'Silicone soldering mat',
+   why:'A heat-resistant work surface with magnetic screw trays, so small screws don’t get lost.',q:'silicone soldering mat magnetic'},
+  {id:'dm6000',g:'extra',on:false,price:33,name:'AstroAI DM6000AR multimeter (upgrade)',
+   why:'Auto-ranging and True RMS, so readings are easier and more accurate. Uncheck the AM33D if you pick this one.',q:'AstroAI DM6000AR multimeter'},
+  {id:'charger',g:'extra',on:false,price:20,name:'65W USB-C PD charger',
+   why:'The Pinecil runs from a USB-C Power Delivery charger. Only get this if you don’t already have a 45–65W laptop or phone charger.',q:'65W USB-C PD charger'},
+  {id:'protechgo',g:'extra',on:false,price:40,name:'iFixit Pro Tech Go Toolkit (cheaper swap)',
+   why:'A smaller version of the Pro Tech kit, about $28 cheaper. Uncheck the Pro Tech Toolkit if you swap to this one.',q:'iFixit Pro Tech Go Toolkit'}
+];
+const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let state = {};
+try{ state = JSON.parse(localStorage.getItem('toolList') || '{}') || {}; }catch(e){ state = {}; }
+const isOn = it => (it.id in state) ? !!state[it.id] : it.on;
+const card = it => `
+  <article class="item${isOn(it)?'':' off'}" id="row-${it.id}">
+    <label class="chk"><input type="checkbox" data-id="${it.id}" ${isOn(it)?'checked':''} aria-label="Include ${esc(it.name)}"></label>
+    <div><p class="name">${esc(it.name)}</p><p class="why">${esc(it.why)}</p></div>
+    <div class="price">~$${it.price}</div>
+    <div class="buy"><a class="btn amz" href="${A(it.q)}" target="_blank" rel="noopener">Find on Amazon</a></div>
+  </article>`;
+const render = () => {
+  document.getElementById('core').innerHTML = items.filter(i=>i.g==='core').map(card).join('');
+  document.getElementById('extra').innerHTML = items.filter(i=>i.g==='extra').map(card).join('');
+  update();
+};
+const update = () => {
+  const sum = items.filter(isOn).reduce((a,i)=>a+i.price,0);
+  const left = 150 - sum;
+  document.getElementById('total').textContent = '$' + sum;
+  document.getElementById('left').textContent = left >= 0 ? '$' + left + ' left' : '$' + (-left) + ' over budget';
+  document.getElementById('fill').style.width = Math.min(100, sum/150*100) + '%';
+  document.getElementById('gauge').classList.toggle('over', left < 0);
+  for(const it of items){ const r = document.getElementById('row-'+it.id); if(r) r.classList.toggle('off', !isOn(it)); }
+};
+const save = () => { try{ localStorage.setItem('toolList', JSON.stringify(state)); }catch(e){} };
+document.addEventListener('change', e => {
+  const id = e.target && e.target.dataset && e.target.dataset.id;
+  if(!id) return;
+  state[id] = e.target.checked; save(); update();
+});
+const toast = t => { const el = document.getElementById('toast'); el.textContent = t; setTimeout(()=>{ el.textContent=''; }, 2500); };
+document.getElementById('copyBtn').addEventListener('click', async () => {
+  const chosen = items.filter(isOn);
+  const text = chosen.map(i => `- ${i.name} (~$${i.price}): ${A(i.q)}`).join('\n') + `\nTotal: ~$${chosen.reduce((a,i)=>a+i.price,0)}`;
+  try{ await navigator.clipboard.writeText(text); toast('Copied.'); }catch(e){ toast('Copy isn’t allowed here.'); }
+});
+document.getElementById('resetBtn').addEventListener('click', () => { state = {}; save(); render(); });
+render();
+}
+</script>
+</body>
+</html>

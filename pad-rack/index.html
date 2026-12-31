@@ -1,0 +1,275 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Pad Rack Soundboard</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=IBM+Plex+Sans:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one hardware-style rack — pads on the left, channel strip mixer on the right, stacks on phones */
+:root {
+  --bg: #dde1e5; --panel: #eef0f2; --pad: #c7cdd4; --pad-hi: #d6dbe0;
+  --ink: #1b1f25; --muted: #5d6670; --line: #b9c0c8;
+  --accent: #dd5318; --led: #ff7a2f;
+  --display: "Chakra Petch", "Segoe UI", system-ui, sans-serif;
+  --body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #15181c; --panel: #1e2227; --pad: #2a3038; --pad-hi: #343b44;
+  --ink: #e5e8eb; --muted: #8e98a3; --line: #363d46;
+  --accent: #ff6a2b; --led: #ff8a45; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #15181c; --panel: #1e2227; --pad: #2a3038; --pad-hi: #343b44;
+  --ink: #e5e8eb; --muted: #8e98a3; --line: #363d46;
+  --accent: #ff6a2b; --led: #ff8a45; color-scheme: dark }
+body { background: var(--bg); color: var(--ink); font-family: var(--body);
+  padding-block: 20px 32px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.rack { max-width: 1080px; margin: 0 auto; display: grid; gap: 16px; }
+header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+h1 { font-family: var(--display); font-size: 1.6rem; margin: 0; letter-spacing: .02em; text-wrap: balance; }
+h1 span { color: var(--accent); }
+.sub { color: var(--muted); font-size: .85rem; margin: 2px 0 0; }
+.btns { display: flex; gap: 8px; flex-wrap: wrap; }
+button, .load { font: 500 .8rem var(--body); color: var(--ink); background: var(--panel);
+  border: 1px solid var(--line); border-radius: 6px; padding: 8px 12px; cursor: pointer; }
+button:hover, .load:hover { border-color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+canvas { width: 100%; height: 64px; display: block; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
+.main { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 16px; align-items: start; }
+@media (max-width: 760px) { .main { grid-template-columns: minmax(0, 1fr); } }
+.pads { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 460px) { .pads { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.cell { display: grid; gap: 6px; min-width: 0; }
+.pad { aspect-ratio: 1; max-width: 100%; background: var(--pad); border: 1px solid var(--line); border-radius: 10px;
+  display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start;
+  padding: 10px; text-align: left; box-shadow: inset 0 -3px 0 rgba(0,0,0,.12); }
+.pad:hover { background: var(--pad-hi); }
+.pad .name { font-family: var(--display); font-weight: 700; font-size: .95rem; overflow-wrap: anywhere; }
+.pad .key { font-family: var(--mono); font-size: .75rem; color: var(--muted); border: 1px solid var(--line); border-radius: 4px; padding: 1px 6px; }
+.pad.custom .name { color: var(--accent); }
+.pad.hit { animation: hit .18s ease-out; }
+@keyframes hit { from { background: var(--led); box-shadow: 0 0 18px var(--led); transform: scale(.97); } }
+@media (prefers-reduced-motion: reduce) { .pad.hit { animation: none; } }
+.row { display: flex; gap: 6px; align-items: center; }
+.row input[type=range] { flex: 1; min-width: 0; }
+.load { padding: 3px 7px; font-size: .7rem; }
+.load input { display: none; }
+input[type=range] { accent-color: var(--accent); }
+.mixer { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: grid; gap: 14px; }
+.mixer h2 { font: 700 .75rem var(--display); text-transform: uppercase; letter-spacing: .12em; color: var(--muted); margin: 0; }
+.ctl { display: grid; gap: 4px; }
+.ctl label { display: flex; justify-content: space-between; font-size: .85rem; }
+.ctl output { font-family: var(--mono); font-variant-numeric: tabular-nums; color: var(--accent); }
+.hint { font-size: .78rem; color: var(--muted); margin: 0; line-height: 1.5; }
+</style>
+
+<div class="rack">
+  <header>
+    <div>
+      <h1>Pad<span>Rack</span></h1>
+      <p class="sub">Tap a pad or press its key. Load your own sounds onto any pad.</p>
+    </div>
+    <div class="btns">
+      <button id="start" class="primary">Turn on audio</button>
+      <button id="stop">Stop all</button>
+    </div>
+  </header>
+  <canvas id="scope" aria-label="Spectrum analyzer"></canvas>
+  <div class="main">
+    <div class="pads" id="pads"></div>
+    <section class="mixer" aria-label="Master mixer">
+      <h2>Master bus</h2>
+      <div class="btns" aria-label="Bass presets">
+        <button data-preset="flat">Flat</button><button data-preset="punch">Punch</button><button data-preset="sub">Sub</button>
+      </div>
+      <div class="ctl"><label for="vol">Volume <output id="vol-o"></output></label><input id="vol" type="range" min="0" max="1.5" step="0.01" value="0.8"></div>
+      <div class="ctl"><label for="bass">Bass boost <output id="bass-o"></output></label><input id="bass" type="range" min="-12" max="24" step="1" value="0"></div>
+      <div class="ctl"><label for="treble">Treble <output id="treble-o"></output></label><input id="treble" type="range" min="-12" max="12" step="1" value="0"></div>
+      <div class="ctl"><label for="drive">Drive <output id="drive-o"></output></label><input id="drive" type="range" min="0" max="100" step="1" value="0"></div>
+      <div class="ctl"><label for="verb">Reverb <output id="verb-o"></output></label><input id="verb" type="range" min="0" max="1" step="0.01" value="0.15"></div>
+      <div class="ctl"><label for="pitch">Pitch <output id="pitch-o"></output></label><input id="pitch" type="range" min="-12" max="12" step="1" value="0"></div>
+      <p class="hint">Bass boost is a low shelf at 100 Hz. A limiter sits at the end of the chain so stacked pads and heavy boost don't clip.</p>
+    </section>
+  </div>
+</div>
+
+<script>
+const PADS = [
+  ['Kick','Q'],['Snare','W'],['Hat','E'],['Open Hat','R'],
+  ['Clap','A'],['808','S'],['Tom','D'],['Cowbell','F'],
+  ['Laser','Z'],['Air Horn','X'],['Riser','C'],['Boom','V'],
+];
+const $ = id => document.getElementById(id);
+let ctx, noiseBuf, bus, bassF, trebleF, shaper, comp, wet, master, analyser;
+const live = new Set();
+const padState = PADS.map(() => ({ vol: 0.8, buf: null, gain: null }));
+
+const fmt = {
+  vol: v => Math.round(v * 100) + '%', bass: v => (v > 0 ? '+' : '') + v + ' dB',
+  treble: v => (v > 0 ? '+' : '') + v + ' dB', drive: v => v + '%',
+  verb: v => Math.round(v * 100) + '%', pitch: v => (v > 0 ? '+' : '') + v + ' st',
+};
+const val = id => +$(id).value;
+
+function driveCurve(amt) {
+  const k = amt * 0.5, n = 1024, c = new Float32Array(n);
+  for (let i = 0; i < n; i++) { const x = i * 2 / n - 1; c[i] = (1 + k) * x / (1 + k * Math.abs(x)); }
+  return c;
+}
+function impulse(sec) {
+  const len = ctx.sampleRate * sec, b = ctx.createBuffer(2, len, ctx.sampleRate);
+  for (let ch = 0; ch < 2; ch++) { const d = b.getChannelData(ch);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3); }
+  return b;
+}
+function applyAll() {
+  for (const id in fmt) $(id + '-o').textContent = fmt[id](val(id));
+  if (!ctx) return;
+  const t = ctx.currentTime;
+  master.gain.setTargetAtTime(val('vol'), t, 0.02);
+  bassF.gain.setTargetAtTime(val('bass'), t, 0.02);
+  trebleF.gain.setTargetAtTime(val('treble'), t, 0.02);
+  shaper.curve = driveCurve(val('drive'));
+  wet.gain.setTargetAtTime(val('verb'), t, 0.02);
+}
+
+function init() {
+  if (ctx) return ctx.resume();
+  ctx = new AudioContext();
+  noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
+  const nd = noiseBuf.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
+  // pads -> bus -> bass shelf -> treble shelf -> drive -> (dry + reverb) -> master -> limiter -> analyser -> out
+  bus = ctx.createGain();
+  bassF = new BiquadFilterNode(ctx, { type: 'lowshelf', frequency: 100 });
+  trebleF = new BiquadFilterNode(ctx, { type: 'highshelf', frequency: 4000 });
+  shaper = new WaveShaperNode(ctx, { oversample: '4x' });
+  const verb = new ConvolverNode(ctx, { buffer: impulse(2.4) });
+  wet = ctx.createGain(); master = ctx.createGain();
+  comp = new DynamicsCompressorNode(ctx, { threshold: -6, knee: 4, ratio: 20, attack: 0.002, release: 0.15 });
+  analyser = new AnalyserNode(ctx, { fftSize: 256, smoothingTimeConstant: 0.75 });
+  bus.connect(bassF).connect(trebleF).connect(shaper);
+  shaper.connect(master); shaper.connect(verb).connect(wet).connect(master);
+  master.connect(comp).connect(analyser).connect(ctx.destination);
+  padState.forEach(p => { p.gain = ctx.createGain(); p.gain.gain.value = p.vol; p.gain.connect(bus); });
+  applyAll();
+  $('start').textContent = 'Audio on'; $('start').disabled = true;
+  draw();
+}
+
+// --- tiny synth helpers ---
+const track = n => { live.add(n); n.onended = () => live.delete(n); return n; };
+function vca(out) { const g = ctx.createGain(); g.connect(out); return g; }
+function env(g, t, a, peak, d) {
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(peak, t + a);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + a + d);
+}
+function osc(type, f, t, dur, out) {
+  const o = new OscillatorNode(ctx, { type, frequency: f }); o.connect(out);
+  o.start(t); o.stop(t + dur); return track(o);
+}
+function noise(t, dur, out) {
+  const s = new AudioBufferSourceNode(ctx, { buffer: noiseBuf }); s.connect(out);
+  s.start(t); s.stop(t + dur); return track(s);
+}
+const filt = (type, frequency, out, Q = 1) => { const f = new BiquadFilterNode(ctx, { type, frequency, Q }); f.connect(out); return f; };
+
+const SOUNDS = {
+  'Kick'(t, out, p) { const g = vca(out); env(g, t, 0.003, 1, 0.45);
+    osc('sine', 150 * p, t, 0.5, g).frequency.exponentialRampToValueAtTime(40 * p, t + 0.35); },
+  'Snare'(t, out, p) { const g = vca(out); env(g, t, 0.002, 0.8, 0.2); noise(t, 0.25, filt('highpass', 1500, g));
+    const g2 = vca(out); env(g2, t, 0.002, 0.5, 0.1); osc('triangle', 190 * p, t, 0.15, g2); },
+  'Hat'(t, out) { const g = vca(out); env(g, t, 0.001, 0.4, 0.05); noise(t, 0.08, filt('highpass', 7000, g)); },
+  'Open Hat'(t, out) { const g = vca(out); env(g, t, 0.001, 0.4, 0.35); noise(t, 0.4, filt('highpass', 7000, g)); },
+  'Clap'(t, out) { const g = vca(out);
+    for (let i = 0; i < 3; i++) { g.gain.setValueAtTime(0.8, t + i * 0.012); g.gain.exponentialRampToValueAtTime(0.05, t + i * 0.012 + 0.01); }
+    g.gain.setValueAtTime(0.8, t + 0.036); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.26);
+    noise(t, 0.3, filt('bandpass', 1200, g)); },
+  '808'(t, out, p) { const g = vca(out); env(g, t, 0.005, 1, 1.4);
+    osc('sine', 60 * p, t, 1.5, g).frequency.exponentialRampToValueAtTime(48 * p, t + 0.3); },
+  'Tom'(t, out, p) { const g = vca(out); env(g, t, 0.003, 0.9, 0.4);
+    osc('sine', 200 * p, t, 0.45, g).frequency.exponentialRampToValueAtTime(90 * p, t + 0.4); },
+  'Cowbell'(t, out, p) { const g = vca(out); env(g, t, 0.001, 0.5, 0.3); const f = filt('bandpass', 800 * p, g, 2);
+    osc('square', 540 * p, t, 0.35, f); osc('square', 800 * p, t, 0.35, f); },
+  'Laser'(t, out, p) { const g = vca(out); env(g, t, 0.001, 0.35, 0.25);
+    osc('square', 1400 * p, t, 0.28, g).frequency.exponentialRampToValueAtTime(90 * p, t + 0.25); },
+  'Air Horn'(t, out, p) { const g = vca(out);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.35, t + 0.02);
+    g.gain.setValueAtTime(0.35, t + 0.6); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.9);
+    const f = filt('lowpass', 3000, g); [466, 470, 233].forEach(hz => osc('sawtooth', hz * p, t, 0.9, f)); },
+  'Riser'(t, out) { const g = vca(out); g.gain.setValueAtTime(0.01, t); g.gain.exponentialRampToValueAtTime(0.7, t + 2);
+    g.gain.setValueAtTime(0.0001, t + 2.01); const f = filt('bandpass', 300, g, 5);
+    f.frequency.exponentialRampToValueAtTime(6000, t + 2); noise(t, 2.05, f); },
+  'Boom'(t, out, p) { const g = vca(out); env(g, t, 0.005, 1, 1.6);
+    osc('sine', 120 * p, t, 1.7, g).frequency.exponentialRampToValueAtTime(30 * p, t + 1.5);
+    const g2 = vca(out); env(g2, t, 0.002, 0.4, 0.5); noise(t, 0.6, filt('lowpass', 400, g2)); },
+};
+
+function play(i) {
+  if (!ctx) init();
+  const s = padState[i], t = ctx.currentTime + 0.005, p = Math.pow(2, val('pitch') / 12);
+  if (s.buf) { const src = new AudioBufferSourceNode(ctx, { buffer: s.buf, playbackRate: p });
+    src.connect(s.gain); src.start(t); track(src); }
+  else SOUNDS[PADS[i][0]](t, s.gain, p);
+  const el = document.querySelector(`[data-pad="${i}"]`);
+  el.classList.remove('hit'); void el.offsetWidth; el.classList.add('hit');
+}
+function stopAll() { live.forEach(n => { try { n.stop(); } catch {} }); live.clear(); }
+
+// --- build pad UI ---
+PADS.forEach(([name, key], i) => {
+  const cell = document.createElement('div'); cell.className = 'cell';
+  cell.innerHTML = `<button class="pad" data-pad="${i}"><span class="name">${name}</span><span class="key">${key}</span></button>
+    <div class="row"><input type="range" id="pv${i}" min="0" max="1.5" step="0.01" value="0.8" aria-label="${name} volume">
+    <label class="load" title="Load your own sound">Load<input type="file" id="pf${i}" accept="audio/*"></label></div>`;
+  $('pads').append(cell);
+  cell.querySelector('.pad').addEventListener('pointerdown', e => { e.preventDefault(); play(i); });
+  cell.querySelector('.pad').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); play(i); } });
+  $('pv' + i).addEventListener('input', e => { padState[i].vol = +e.target.value; padState[i].gain?.gain.setTargetAtTime(padState[i].vol, ctx.currentTime, 0.02); });
+  $('pf' + i).addEventListener('change', async e => {
+    const file = e.target.files[0]; if (!file) return;
+    init();
+    const padBtn = cell.querySelector('.pad'), nameEl = padBtn.querySelector('.name');
+    try {
+      padState[i].buf = await ctx.decodeAudioData(await file.arrayBuffer());
+      nameEl.textContent = file.name.replace(/\.[^.]+$/, '');
+      padBtn.classList.add('custom');
+    } catch { nameEl.textContent = "Can't read that file"; }
+  });
+});
+
+const keyMap = Object.fromEntries(PADS.map(([, k], i) => [k.toLowerCase(), i]));
+addEventListener('keydown', e => {
+  if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.target.matches('input')) return;
+  if (e.key === 'Escape') return stopAll();
+  const i = keyMap[e.key.toLowerCase()]; if (i !== undefined) { e.preventDefault(); play(i); }
+});
+// Mixer settings persist per viewer; storage can be blocked, so every access is guarded.
+const KEY = 'padrack-mix';
+const saveMix = () => { try { localStorage.setItem(KEY, JSON.stringify(Object.fromEntries(Object.keys(fmt).map(id => [id, val(id)])))); } catch {} };
+try { const s = JSON.parse(localStorage.getItem(KEY)); if (s) for (const id in fmt) if (id in s) $(id).value = s[id]; } catch {}
+const PRESETS = { flat: { bass: 0, treble: 0, drive: 0 }, punch: { bass: 8, treble: 3, drive: 20 }, sub: { bass: 18, treble: -4, drive: 0 } };
+document.querySelectorAll('[data-preset]').forEach(b => b.addEventListener('click', () => {
+  for (const k in PRESETS[b.dataset.preset]) $(k).value = PRESETS[b.dataset.preset][k];
+  applyAll(); saveMix();
+}));
+for (const id in fmt) $(id).addEventListener('input', () => { applyAll(); saveMix(); });
+$('start').addEventListener('click', init);
+$('stop').addEventListener('click', stopAll);
+applyAll();
+
+// --- spectrum ---
+const cv = $('scope'), g2d = cv.getContext('2d');
+function draw() {
+  const dpr = devicePixelRatio || 1, w = cv.clientWidth * dpr, h = cv.clientHeight * dpr;
+  if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+  const data = new Uint8Array(analyser.frequencyBinCount); analyser.getByteFrequencyData(data);
+  g2d.clearRect(0, 0, w, h);
+  g2d.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--accent');
+  const n = 64, bw = w / n;
+  for (let i = 0; i < n; i++) { const v = data[i] / 255 * h; g2d.fillRect(i * bw + 1, h - v, bw - 2, v); }
+  requestAnimationFrame(draw);
+}
+</script>
+
+</body></html>

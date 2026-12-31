@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Realistic Ship Sim</title>
+<meta name="description" content="Realistic Ship Sim is a 2D ship sinking sandbox game. Pick a liner, freighter, destroyer, brig, submarine or tug, or draw or import your own ship and shape the seabed, then hole, bomb, burn, ram or storm her and watch air and water move through the compartments until she bends, breaks and sinks. Cutaway side view on a realistic sea, made for touch. Similar in genre to physics ship sandboxes.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--ink:#f3efe4;--dim:#b9beb8;--deck:rgba(9,17,20,.80);--line:rgba(243,239,228,.16);--red:#e8432f;--sea:#1f6d74;--ok:#8fd0b4;--sb:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-top,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#0b1a20;color:var(--ink);font:500 16px/1.3 "Barlow Condensed","Roboto Condensed","Arial Narrow",sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+#top{position:fixed;top:calc(8px + var(--st));left:calc(10px + var(--sl));right:calc(8px + var(--sr));display:flex;gap:6px;align-items:flex-start;pointer-events:none}
+#top>*{pointer-events:auto}
+#ship{text-align:left;max-width:calc(100% - 104px);text-shadow:0 0 5px #04090bcc,0 1px 2px #04090b;padding:2px 0 10px}
+#ship b{display:block;font-size:19px;line-height:1.1;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ship span{display:none}
+.sp{flex:1}
+.ic{width:44px;height:44px;border-radius:50%;background:var(--deck);display:grid;place-items:center;flex:none}
+.card .ic{border-radius:6px}
+.ic svg,.tool svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ic.on{background:var(--ink);color:#10191c}
+#gauges{position:fixed;top:calc(31px + var(--st));left:calc(10px + var(--sl));max-width:calc(100vw - 112px);display:flex;flex-wrap:wrap;gap:0 9px;font-size:14px;line-height:1.35;pointer-events:none;text-shadow:0 0 5px #04090bcc,0 1px 2px #04090b;font-weight:600;font-variant-numeric:tabular-nums;color:#e3e4dc}
+#mcL .mc{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:9px 0;border-top:1px solid #ffffff1c}#mcL .mc b{font-weight:700}#mcL .mc i{font-style:normal;color:#9fd8b4}#mcL .mc.h i{color:#f0cf7a}#mcL .mc.x i{color:#ff8a75}#mcL .mc p{grid-column:1/3;margin:0;font-size:13.5px;opacity:.72}
+#mcL .mch{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px 14px;padding:12px 0}#mcL .mch span{display:flex;flex-direction:column}#mcL .mch i{font-style:normal;font-size:13px;opacity:.72}#mcL .mch b{font-size:18px;color:#9fd8b4}#mcL .mch b.h{color:#f0cf7a}#mcL .mch b.x{color:#ff8a75}
+#clock{flex-basis:100%;font-size:20px;font-weight:700;line-height:1.2;color:#ffd58a}#clock[hidden]{display:none}
+#gauges #gS{flex-basis:100%;font-size:16px;font-weight:700;line-height:1.3;color:var(--ink)}
+#bar{position:fixed;left:0;right:0;bottom:0;padding:0 calc(6px + var(--sr)) calc(7px + var(--sb)) calc(6px + var(--sl));display:flex;flex-direction:column;gap:6px;pointer-events:none;align-items:center}
+#bar>*{pointer-events:auto;width:100%;max-width:720px}
+#quick{display:flex;gap:5px;align-items:stretch;justify-content:center}
+#quick button{height:50px;border-radius:9px;background:var(--deck);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:12.5px;line-height:1.1;font-weight:600;flex:1 1 0;max-width:84px;overflow:hidden}
+#quick button svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#quick button span{max-width:100%;overflow:hidden;line-height:1;text-align:center;padding:0 2px}
+#quick .on{background:var(--red);color:#fff}
+#quick .open{background:var(--ink);color:#10191c}
+#quick .sp{flex:.35 1 0;max-width:none}
+#ctl{display:none;gap:6px;align-items:center;flex-wrap:wrap}
+.more #ctl,.sub #ctl{display:flex}.sub:not(.more) #ctl .pill:not(.dv){display:none}
+#ctl .pill{height:44px;border-radius:9px;background:var(--deck);padding:0 13px;display:flex;align-items:center;gap:7px;font-weight:600;white-space:nowrap}
+#ctl .pill svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#ctl .on{background:var(--ink);color:#10191c}
+#dock{background:rgba(9,17,20,.88);border-radius:10px;padding:0 5px 6px;display:none}
+.tray #dock{display:block}
+#tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;touch-action:pan-x}#tabs button{height:40px;padding:0 11px;font-weight:600;color:var(--dim);border-bottom:2px solid transparent;font-size:16px;flex:none}#tabs button.on{color:var(--ink);border-color:var(--red)}
+#tools{display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:4px;max-height:248px;overflow-y:auto;scrollbar-width:none;touch-action:pan-y;padding-top:5px}
+#tools::-webkit-scrollbar,#tabs::-webkit-scrollbar{display:none}
+.tool{height:58px;border-radius:7px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:13.5px;line-height:1;color:var(--ink);padding:0 3px}
+.tool.on{background:var(--red);color:#fff}
+.tool span{line-height:1.02;max-width:100%;text-align:center;text-wrap:balance}
+#say{position:fixed;z-index:9;left:50%;top:calc(112px + var(--st));transform:translateX(-50%);font-size:16.5px;font-weight:600;text-align:center;background:rgba(9,17,20,.72);border-radius:9px;padding:7px 14px;pointer-events:none;opacity:0;transition:opacity .35s;max-width:min(86vw,520px);width:max-content}
+#dvP{position:fixed;left:calc(10px + var(--sl));top:calc(112px + var(--st));pointer-events:none;font:500 12px/1.35 ui-monospace,monospace;white-space:pre;text-shadow:0 0 3px #000,0 1px 2px #000}#dvP canvas{display:block;margin-top:3px;background:#0006;width:120px;height:34px}
+#menu{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}#menu button{height:78px;border-radius:9px;background:#1a2c32;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-weight:600;font-size:16px;line-height:1.05}#menu svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.sheet{position:fixed;inset:0;background:rgba(6,13,16,.62);display:none;align-items:flex-end;justify-content:center;z-index:5}
+.sheet.open{display:flex}
+.card{background:#101e23;width:min(100%,760px);max-height:86vh;overflow-y:auto;border-radius:12px 12px 0 0;padding:16px 16px calc(20px + var(--sb));touch-action:pan-y}
+@media(min-width:760px){.sheet{align-items:center}.card{border-radius:12px}}
+.card h2{margin:0 0 10px;font-size:26px;line-height:1.05;display:flex;justify-content:space-between;align-items:center}
+.card h3{margin:16px 0 8px;font-size:18px;color:var(--dim);font-weight:600}
+.fleet{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,158px),1fr));gap:8px}
+.fleet button{background:#1a2c32;border-radius:7px;text-align:left;padding:0 0 9px;overflow:hidden;display:flex;flex-direction:column}
+.fleet canvas{width:100%;height:64px;background:linear-gradient(#5f8c97 58%,#1d5058 58%);display:block}
+.fleet b{font-size:18px;line-height:1.1;padding:7px 10px 0}.fleet span{font-size:15px;line-height:1.2;color:var(--dim);padding:2px 10px 0}
+.row{display:grid;grid-template-columns:104px minmax(0,1fr) 66px;gap:10px;align-items:center;min-height:46px;font-size:17px}
+.row output{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:none;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:#35505a}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:#35505a}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:var(--ink);margin-top:-10px}
+input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:var(--ink);border:0}
+input.tx,input#fN,textarea{height:44px;border-radius:6px;border:1px solid var(--line);background:#1a2c32;color:var(--ink);font:inherit;padding:0 12px;width:100%;user-select:text;-webkit-user-select:text}
+.chips{display:flex;flex-wrap:wrap;gap:7px}.chips button{min-height:44px;padding:0 14px;border-radius:6px;background:#1a2c32;font-weight:600;font-size:17px}.chips button.on{background:var(--ink);color:#10191c}.chips .go{background:var(--red);color:#fff}
+p.note{margin:10px 0 0;color:var(--dim);font-size:16px;line-height:1.35;max-width:62ch}
+#yard .card{width:100%;max-width:none;max-height:100%;height:100%;border-radius:0;display:flex;flex-direction:column;overflow:hidden;padding:calc(10px + var(--st)) calc(10px + var(--sr)) calc(10px + var(--sb)) calc(10px + var(--sl))}
+#yard canvas{flex:1;width:100%;min-height:0;background:#17323a;border-radius:6px;touch-action:none}
+textarea{padding:10px 12px;height:96px;resize:none;touch-action:pan-y;font:500 14px/1.35 ui-monospace,monospace;word-break:break-all;display:block;margin:10px 0}
+.cols{display:flex;flex-wrap:wrap;gap:8px 16px;margin:10px 0 14px}.cols label{display:flex;align-items:center;gap:8px;min-height:44px;font-size:17px}input[type=color]{width:44px;height:36px;border:0;border-radius:6px;background:none;padding:0}
+.pal{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:6px 14px;margin:8px 0}.pal label{display:grid;grid-template-columns:30px 44px 1fr;gap:9px;align-items:center;font-size:16px}.pal i{width:30px;height:30px;border-radius:5px;border:1px solid var(--line)}
+select{height:42px;border-radius:6px;border:1px solid var(--line);background:#1a2c32;color:var(--ink);font:inherit;padding:0 8px;width:100%}
+#iv{width:100%;height:190px;background:#17323a;border-radius:6px;display:block;margin:4px 0 6px}
+.own{display:flex;align-items:center;gap:7px;background:#1a2c32;border-radius:7px;padding:6px 8px 6px 12px;width:100%;margin-bottom:6px}.own b{flex:1;font-size:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.own button{height:44px;padding:0 12px;border-radius:6px;background:#29434b;font-weight:600}
+body:has(.sheet.open) #say{top:auto;bottom:calc(120px + var(--sb));background:var(--ink);color:#10191c;text-shadow:none;font-size:18px;padding:9px 14px;border-radius:6px;width:auto;max-width:88vw}
+@media(max-width:480px){.hd #yn{font-size:15px}.hd button{padding:0 10px}}
+.hd{display:flex;gap:6px;align-items:center;margin-bottom:8px}.hd #yn{flex:1;font-weight:700;font-size:18px;line-height:1.1;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}.hd button{height:44px;padding:0 13px;border-radius:6px;background:#1a2c32;font-weight:600}.hd .go{background:var(--red)}.hd .ic{padding:0}
+#yt{display:flex;gap:2px;margin-top:4px}#yt button{height:38px;padding:0 14px;font-weight:600;color:var(--dim);border-bottom:2px solid transparent}#yt button.on{color:var(--ink);border-color:var(--red)}
+#yard .chips{margin-top:8px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;touch-action:pan-x}#yard .chips button{flex:none}
+#yard i{display:inline-block;width:14px;height:14px;border-radius:3px;margin-right:7px;vertical-align:-1px}
+#title{position:fixed;inset:0;display:none;flex-direction:column;justify-content:flex-end;padding:calc(20px + var(--st)) calc(22px + var(--sr)) calc(24px + var(--sb)) calc(22px + var(--sl));background:linear-gradient(to top,rgba(4,12,16,.92),rgba(4,12,16,.35) 46%,rgba(4,12,16,0) 70%);z-index:4;pointer-events:none}
+.t #title{display:flex}.t #top,.t #gauges,.t #bar{display:none}
+#title h1{margin:0;font-size:clamp(52px,13vw,112px);line-height:.92;font-weight:700;letter-spacing:-.015em}
+#title p{margin:12px 0 16px;font-size:19px;color:#d9ddd6;max-width:34ch}
+#title .chips{pointer-events:auto}#title .chips button{min-height:50px;padding:0 20px;font-size:20px}
+@media(max-height:460px){#title h1{font-size:64px}#title h1 br{display:none}#title p{margin:6px 0 12px}}
+#err{position:fixed;inset:0;display:none;place-items:center;padding:30px;text-align:center;font-size:20px;background:#0b1a20}
+@media(max-height:460px){#hitc{top:calc(58px + var(--st));width:min(40vw,300px)}#sPlate .card{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}#sPlate h2,#sPlate .note{grid-column:1/3}#tabs button{height:30px}.tool{height:48px;font-size:12.5px;gap:0}#tools{max-height:150px}#quick button{height:44px}#say{top:calc(10px + var(--st));max-width:44vw}#gauges{max-width:44vw}}
+@media(max-width:420px){#ctl .pill{padding:0 11px}}
+#pC{width:100%;height:150px;display:block;background:#17323a;border-radius:6px}.key{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;margin:8px 0 10px}.key i{width:14px;height:4px;border-radius:2px}.key span{margin-right:10px}
+#pL ol{list-style:none;margin:0;padding:0}#pL li{display:grid;grid-template-columns:52px 1fr;padding:7px 0;font-size:17px;border-top:1px solid var(--line)}#pL li i{font-style:normal;color:var(--dim)}#pL .big{font-size:18px;margin:4px 0;color:var(--ink)}
+#bRep,#bStop{position:fixed;z-index:2;right:calc(12px + var(--sr));top:calc(66px + var(--st));height:44px;padding:0 16px;border-radius:7px;background:var(--red);font-weight:600;font-size:17px}#bStop{display:none}.rp #bStop{display:block}#bRep{border-radius:9px;top:calc(60px + var(--st))}.rp #bRep,.rp #bar,.t #bRep{display:none}
+#gL_ button{display:grid;grid-template-columns:1fr auto;gap:2px 12px;width:100%;text-align:left;background:#1a2c32;border-radius:7px;padding:10px 14px;margin-bottom:6px}#gL_ b{font-size:19px}#gL_ i{font-style:normal;color:#f0cf7a;letter-spacing:2px}#gL_ span{grid-column:1/3;color:var(--dim);font-size:16px;line-height:1.25}#gP_ button:disabled{opacity:.5}#cV{width:100%;max-height:52vh;background:#000;border-radius:6px;display:block}
+#endon{position:fixed;z-index:1;left:calc(10px + var(--sl));top:calc(118px + var(--st));width:min(34vw,150px);border-radius:7px;box-shadow:0 0 0 1.5px #f3efe440;pointer-events:none}.t #endon,.rp #endon{display:none}@media(max-height:460px){#endon{top:calc(104px + var(--st));width:118px}}
+#hitc{position:fixed;z-index:2;right:calc(10px + var(--sr));top:calc(114px + var(--st));width:min(66vw,360px);aspect-ratio:15/8;border-radius:9px;opacity:0;transition:opacity .3s;pointer-events:none;box-shadow:0 0 0 1.5px #f3efe455,0 6px 22px #0007}#hitc.on{opacity:1;pointer-events:auto}.t #hitc,.rp #hitc{display:none}
+#pV{width:100%;aspect-ratio:15/8;border-radius:8px;display:block;background:#101b20}#pO{min-height:3.9em;margin:8px 0 4px;color:var(--ink)}
+</style></head><body class="t">
+<canvas id="c" aria-label="The sea and your ship"></canvas>
+<div id="top"><button id="ship" aria-label="Choose a ship"><b>Realistic Ship Sim</b><span>Raising steam</span></button><div class="sp"></div>
+<button class="ic" id="bView" aria-label="See inside"></button><button class="ic" id="bMenu" aria-label="Menu"></button></div>
+<div id="gauges"><span id="clock" hidden></span><span id="gS">Afloat</span><span id="gT"></span><span id="gW"></span><span id="gL"></span><span id="gK"></span><span id="gP"></span></div>
+<button id="bRep" hidden>What sank her</button><button id="bStop">Stop playback</button>
+<div id="say" role="status"></div><div id="dvP" hidden><span id="dvT"></span><canvas id="dvF" width="120" height="34"></canvas></div>
+<div id="bar"><div id="dock"><div id="tabs"></div><div id="tools" role="toolbar" aria-label="Tools"></div></div><div id="ctl"></div><div id="quick"></div></div>
+<div id="title"><h1>Realistic<br> Ship Sim</h1><p>Real air, real water, steel that bends before it breaks. Sink her any way you like.</p><div class="chips"><button class="go" id="tGo">Play</button><button id="tShips">Pick a ship</button><button id="tYard">Build or import</button></div></div>
+<div class="sheet" id="sFleet"><div class="card"><h2><span id="fT">Pick a ship</span><button class="ic" data-x aria-label="Close"></button></h2><div class="chips" style="margin-bottom:10px"><button id="mSwap" class="on">Sail this one</button><button id="mAdd">Add another ship</button></div><div class="fleet" id="fleet"></div><h3>Situations</h3><div class="chips" id="sit"></div><h3>Your shipyard</h3><div class="chips"><button class="go" id="bYard">Draw a ship</button><button id="bImp">Import a ship</button><button id="bCode">Open a share code</button><button id="bScene">Share this scene</button></div><div id="mine" style="margin-top:8px"></div></div></div>
+<div class="sheet" id="sSea"><div class="card"><h2>Sea and weather<button class="ic" data-x aria-label="Close"></button></h2>
+<div class="row"><label for="rW">Waves</label><input type="range" id="rW" min="0" max="16" step=".5"><output id="oW"></output></div>
+<div class="row"><label for="rV">Wind</label><input type="range" id="rV" min="0" max="50" step="1"><output id="oV"></output></div>
+<div class="row"><label for="rR">Rain</label><input type="range" id="rR" min="0" max="1" step=".05"><output id="oR"></output></div>
+<div class="row"><label for="rF">Fog</label><input type="range" id="rF" min="0" max="1" step=".05"><output id="oF"></output></div>
+<div class="row"><label for="rU">Current</label><input type="range" id="rU" min="-4" max="4" step=".5"><output id="oU"></output></div>
+<div class="row"><span>Weather</span><div class="chips" style="grid-column:2/4"><button id="bAuto">Let it change by itself</button></div></div>
+<div class="row"><label for="rD">Daylight</label><input type="range" id="rD" min="0" max="1" step=".02"><output id="oD"></output></div>
+<div class="row"><label for="rZ">Sea depth</label><input type="range" id="rZ" min="30" max="3800" step="10"><output id="oZ"></output></div>
+<div class="row"><label for="rS">Steel strength</label><input type="range" id="rS" min=".3" max="3" step=".05"><output id="oS"></output></div>
+<div class="row"><label for="rG">Gravity</label><input type="range" id="rG" min=".1" max="2" step=".05"><output id="oG"></output></div>
+<div class="row"><label for="rC">Sea temperature</label><input type="range" id="rC" min="-2" max="28" step="1"><output id="oC"></output></div>
+<p class="note">Tap a plate with Look to read its load, wear and pressure. Two fingers move and zoom the camera. Depth and strength change the ship you have now, so a deep sea crushes sealed rooms on the way down.</p></div></div>
+<div class="sheet" id="sMenu"><div class="card"><h2>Menu<button class="ic" data-x aria-label="Close"></button></h2><div id="menu"></div></div></div>
+<div class="sheet" id="sView"><div class="card"><h2>Views<button class="ic" data-x aria-label="Close"></button></h2><h3 style="margin-top:0">Show</h3><div class="chips" id="vA"></div><h3>Through</h3><div class="chips" id="vB"></div><h3>Stand at</h3><div class="chips" id="vC"></div><h3>Extra</h3><div class="chips" id="vD"></div></div></div>
+<div class="sheet" id="sSet"><div class="card"><h2>Settings<button class="ic" data-x aria-label="Close"></button></h2>
+<div class="row"><span>Picture</span><div class="chips" id="dt" style="grid-column:2/4"></div></div>
+<div class="row"><label for="rA">Volume</label><input type="range" id="rA" min="0" max="1" step=".05"><output id="oA"></output></div>
+<div class="row"><span>Zoom to hits</span><div class="chips" style="grid-column:2/4"><button id="bZoom">On</button></div></div>
+<div class="row"><span>Sea life</span><div class="chips" style="grid-column:2/4"><button id="bLife">On</button></div></div>
+<div class="row"><span>Hit camera</span><div class="chips" style="grid-column:2/4"><button id="bHit">On</button></div></div>
+<div class="row"><span>Dev menu</span><div class="chips" style="grid-column:2/4"><button id="bDev">Off</button></div></div>
+<p class="note">The dev menu has live physics sliders, debug overlays, cheats and a spawner. Challenges do not count while you use it.</p>
+<p class="note" id="keys" hidden>Mouse: wheel zooms, right-drag moves. Keys: Space pause, S slow, R rewind, V view, E engine, X tool size, H recentre, N start again, F fullscreen, M sound, Tab tool group, 1 to 0 tools.</p>
+</div></div>
+<div class="sheet" id="sPart"><div class="card"><h2>Machinery<button class="ic" data-x aria-label="Close"></button></h2><p class="note" id="mcN" style="margin-top:0"></p><div id="mcL"></div></div></div>
+<div class="sheet" id="sDev"><div class="card"><h2>Dev menu<button class="ic" data-x aria-label="Close"></button></h2><div id="dvB"></div></div></div>
+<div class="sheet" id="sPlate"><div class="card"><h2>Plate test<button class="ic" data-x aria-label="Close"></button></h2><div><canvas id="pV" width="720" height="384" aria-label="Shell against plate, seen edge on"></canvas><p class="note" id="pO"></p><div class="chips"><button class="go" id="pF">Fire</button><button id="pX">Face-hardened</button><button id="pY">Second plate</button></div></div>
+<div><div class="chips" id="pS_" style="margin-top:12px"></div><div class="row"><label for="pT_">Plate</label><input type="range" id="pT_" min="15" max="700" step="5"><output></output></div><div class="row"><label for="pA_">Angle</label><input type="range" id="pA_" min="0" max="75" step="1"><output></output></div><div class="row"><label for="pU_">Speed</label><input type="range" id="pU_" min="150" max="1000" step="10"><output></output></div></div></div></div>
+<div class="sheet" id="sForge"><div class="card"><h2>Make a weapon<button class="ic" data-x aria-label="Close"></button></h2><div class="chips" id="fK"></div>
+<div class="row name"><label for="fN">Name</label><input id="fN" maxlength="14" autocomplete="off"><span></span></div><div id="fR"></div><p class="note" id="fF"></p><div class="chips" style="margin-top:14px"><button class="go" id="fSave">Add to weapons</button></div><div class="chips" id="fL" style="margin-top:10px"></div></div></div>
+<div class="sheet" id="sTune"><div class="card"><h2>Weapon settings<button class="ic" data-x aria-label="Close"></button></h2><div class="chips" id="tW"></div><div id="tR" style="margin-top:10px"></div><p class="note" id="tN"></p><div class="chips" style="margin-top:12px"><button id="tStd">Back to the real figures</button></div></div></div>
+<div class="sheet" id="yard"><div class="card"><div class="hd"><span id="yn">Ship creator</span><button id="yU">Undo</button><button id="yD">Details</button><button class="go" id="yL">Launch</button><button class="ic" data-x aria-label="Close"></button></div><canvas id="yc" aria-label="Drawing sheet"></canvas><div id="yt"></div><div class="chips" id="yp"></div></div></div>
+<div class="sheet" id="sDet"><div class="card"><h2>Ship details<button class="ic" data-x aria-label="Close"></button></h2><div id="dB"></div></div></div>
+<div class="sheet" id="sImp"><div class="card"><h2>Import a ship<button class="ic" data-x aria-label="Close"></button></h2><div class="chips"><button class="go" id="iPick">Choose files</button></div><input type="file" id="iF" multiple hidden>
+<p class="note" id="iN">Pick a side-view picture of any ship you have. Ship pictures drawn for other games work, and so do .shp text files. For a .shp, pick it together with its pictures.</p>
+<div id="iB" hidden><canvas id="iv"></canvas><div class="row name"><label for="iNm">Name</label><input id="iNm" class="tx" maxlength="24" autocomplete="off"><span></span></div>
+<div class="row"><label for="iL">Length</label><input type="range" id="iL" min="10" max="400" step="1"><output></output></div><div class="row"><label for="iW">Waterline</label><input type="range" id="iW" min=".05" max=".8" step=".01"><output></output></div><div class="row" id="iTr"><label for="iT">Background</label><input type="range" id="iT" min="6" max="160" step="2"><output></output></div>
+<div class="chips" id="iC"></div><h3>What each color is</h3><div class="pal" id="iP"></div><div class="chips" style="margin-top:14px"><button class="go" id="iGo">Open in the creator</button><button id="iFl">Flip bow and stern</button></div></div></div></div>
+<div class="sheet" id="sLand"><div class="card"><h2>Seabed and coast<button class="ic" data-x aria-label="Close"></button></h2><div class="fleet" id="lP"></div><h3>Yours</h3><div class="chips"><button id="lSave">Save this one</button><button id="lShare">Share</button><button id="lCode">Open a share code</button></div><div id="lM" style="margin-top:8px"></div><p class="note">Pull the bed up out of the water to make land. Ships ground softly on mud, scrape on sand and tear open on rock.</p></div></div>
+<div class="sheet" id="sGoal"><div class="card"><h2>Challenges<button class="ic" data-x aria-label="Close"></button></h2><p class="note" id="gN" style="margin-top:0"></p><div id="gL_"></div><h3>Paint</h3><div class="chips" id="gP_"></div></div></div>
+<div class="sheet" id="sClip"><div class="card"><h2>Your clip<button class="ic" data-x aria-label="Close"></button></h2><video id="cV" controls loop playsinline></video><div class="chips" style="margin-top:12px"><button class="go" id="cS">Save it</button></div></div></div>
+<div class="sheet" id="sRep"><div class="card"><h2><span id="pT">Report</span><button class="ic" data-x aria-label="Close"></button></h2><canvas id="pC" aria-label="Water, trim and hull load over time"></canvas><p class="note key"><i style="background:#5fc0c9"></i><span id="pK"></span><i style="background:#f0cf7a"></i><span id="pM"></span><i style="background:#e8432f"></i><span>Hull load</span></p><div id="pL"></div><div class="chips" id="pB" style="margin-top:12px"><button class="go" id="pR">Replay it</button><button id="pS">Replay in slow motion</button></div></div></div>
+<div class="sheet" id="sShare"><div class="card"><h2><span id="hT">Share</span><button class="ic" data-x aria-label="Close"></button></h2><p class="note" id="hN" style="margin-top:0"></p><textarea id="hC" spellcheck="false" autocomplete="off" aria-label="Share code"></textarea><div class="chips"><button class="go" id="hA"></button><button id="hF"></button></div><input type="file" id="hI" hidden></div></div>
+<canvas id="endon" width="300" height="260" hidden aria-label="Her lean, seen from ahead"></canvas><canvas id="hitc" width="720" height="384" aria-hidden="true"></canvas><div id="err"></div>
+<script src="sim.wasm.js"></script><script src="ships.js"></script><script src="fleet.js"></script><script src="innards.js"></script><script src="corvina.js"></script><script src="ironmaster.js"></script><script src="titanic.js"></script><script src="night.js"></script><script src="nuke.js"></script><script src="tune.js"></script><script src="paint.js"></script><script src="fittings.js"></script><script src="fluid.js"></script><script src="scar.js"></script><script src="parts.js"></script><script src="tilt.js"></script><script src="views.js"></script><script src="shore.js"></script><script src="dress.js"></script><script src="fleet2.js"></script><script src="fleet3.js"></script><script src="fleet4.js"></script><script src="fleet5.js"></script><script src="real.js"></script><script src="fleet6.js"></script><script src="works4.js"></script><script src="sprites.js"></script><script src="render.js"></script><script src="crew.js"></script><script src="rescue.js"></script><script src="audio.js"></script><script src="plate.wasm.js"></script><script src="armor.js"></script><script src="weapons.js"></script><script src="weapons2.js"></script><script src="weapons3.js"></script><script src="design.js"></script><script src="yard.js"></script><script src="import.js"></script><script src="land.js"></script><script src="living.js"></script><script src="tools.js"></script><script src="disaster.js"></script><script src="doom.js"></script><script src="sits.js"></script><script src="report.js"></script><script src="voyage.js"></script><script src="dive.js"></script><script src="air.js"></script><script src="works.js"></script><script src="gear2.js"></script><script src="gear3.js"></script><script src="gear4.js"></script><script src="gear5.js"></script><script src="craft.js"></script><script src="scene.js"></script><script src="goals.js"></script><script src="dev.js"></script><script src="game.js"></script>
+</body></html>

@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tech Tool Stores</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: practical, upbeat, a shopper's field guide for a repair bench
+   IDEA: a parts-bin catalogue laid on a blue silicone repair mat, stores as labelled bins
+   PICTURE: the store picker and tool list themselves, with chips linking to each store
+   COLOUR and TYPE: mat blue dominant, solder silver support, hot orange accent; Archivo + Inter
+   LAYOUT: modest title, store filter chips, category tabs, store cards, tool cards with store links */
+:root{color-scheme:light dark;
+--bg:light-dark(#1d4f91,#0c1f3a);
+--grid:light-dark(rgba(255,255,255,.09),rgba(255,255,255,.06));
+--card:light-dark(#ffffff,#16263d);
+--ink:light-dark(#111a26,#e9eef5);
+--soft:light-dark(#5a6677,#9fb0c6);
+--line:light-dark(#dbe2ea,#263a57);
+--chip:light-dark(#eef2f7,#1f3350);
+--accent:#ff6a2b;--onbg:#fff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;
+background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:28px 28px}
+.wrap{max-width:980px;margin:0 auto;padding:clamp(24px,4vw,48px) max(4vw,14px) 56px}
+h1{font:800 clamp(30px,6vw,46px)/1.05 Archivo,sans-serif;color:var(--onbg);margin:0 0 6px;text-wrap:balance}
+.sub{color:rgba(255,255,255,.85);margin:0 0 20px;font-size:15px;max-width:62ch}
+h2{font:700 20px/1.2 Archivo,sans-serif;color:var(--onbg);margin:28px 0 10px}
+.panel{background:var(--card);border-radius:16px;padding:14px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.label{font-size:13px;font-weight:600;color:var(--soft);margin:0 0 8px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.f{min-height:44px;padding:0 14px;border-radius:99px;border:2px solid var(--line);background:var(--chip);color:var(--ink);font:600 14.5px Inter,sans-serif;cursor:pointer}
+.f[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+.f:focus-visible,.go:focus-visible,.s:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.search{width:100%;min-height:46px;border-radius:12px;border:2px solid var(--line);background:var(--chip);color:var(--ink);font:16px Inter,sans-serif;padding:0 14px;margin-top:12px}
+.stores{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:10px}
+.store{background:var(--card);border-radius:14px;padding:14px;box-shadow:0 4px 14px rgba(0,0,0,.18);display:flex;flex-direction:column;gap:6px}
+.store h3{font:700 17px/1.2 Archivo,sans-serif;margin:0}
+.store p{margin:0;color:var(--soft);font-size:14.5px;flex:1}
+.go{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 14px;border-radius:10px;background:var(--accent);color:#fff;font:600 14.5px Inter,sans-serif;text-decoration:none;align-self:flex-start}
+.tools{display:grid;gap:10px}
+.cat{font:700 15px/1.2 Archivo,sans-serif;color:var(--onbg);margin:18px 0 2px;opacity:.9}
+.tool{background:var(--card);border-radius:14px;padding:14px;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+.top{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.tool h3{font:700 17px/1.3 Archivo,sans-serif;margin:0}
+.price{font:700 15px/1.3 Archivo,sans-serif;white-space:nowrap;color:var(--soft)}
+.why{margin:4px 0 10px;color:var(--soft);font-size:14.5px}
+.links{display:flex;flex-wrap:wrap;gap:8px}
+.s{display:inline-flex;align-items:center;min-height:40px;padding:0 12px;border-radius:9px;background:var(--chip);border:1px solid var(--line);color:var(--ink);font:600 14px Inter,sans-serif;text-decoration:none;white-space:nowrap}
+.s:hover{border-color:var(--accent)}
+.s.known::after{content:attr(data-p);margin-left:6px;color:var(--accent);font-weight:700}
+.empty{color:#fff;background:rgba(255,255,255,.12);border-radius:12px;padding:16px}
+.foot{color:rgba(255,255,255,.78);font-size:13px;margin-top:24px}
+@media(max-width:520px){.top{flex-direction:column;gap:2px}.s{flex:1 1 auto;justify-content:center}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <h1>Tech tool stores</h1>
+  <p class="sub">Where to buy tools for taking apart, building and soldering computers and electronics. Pick a store to see only the tools it carries. Every button links to that store.</p>
+
+  <section class="panel">
+    <p class="label">Show tools from</p>
+    <div class="row" id="storeFilter"></div>
+    <p class="label" style="margin-top:14px">Category</p>
+    <div class="row" id="catFilter"></div>
+    <input class="search" id="q" type="search" placeholder="Search tools, e.g. multimeter" aria-label="Search tools">
+  </section>
+
+  <h2>The stores</h2>
+  <div class="stores" id="stores"></div>
+
+  <h2 id="toolsHead">Tools</h2>
+  <div class="tools" id="tools"></div>
+
+  <p class="foot">Most buttons run a search on that store's site, so you see what it has in stock today. Prices are typical ranges, not quotes. An orange price on a button is one that was checked on Nov 30, 2026, and it can change.</p>
+</main>
+
+<script>
+{
+const enc = encodeURIComponent;
+const stores = [
+  {id:'amazon',name:'Amazon',home:'https://www.amazon.com/',s:q=>'https://www.amazon.com/s?k='+enc(q),
+   blurb:'The biggest selection overall, with fast shipping. Watch for knockoffs from third-party sellers.'},
+  {id:'ifixit',name:'iFixit',home:'https://www.ifixit.com/Tools',s:q=>'https://www.ifixit.com/Search?query='+enc(q),
+   blurb:'Repair specialist with a lifetime warranty on its tools and free repair guides for almost every device.'},
+  {id:'microcenter',name:'Micro Center',home:'https://www.microcenter.com/',s:q=>'https://www.microcenter.com/search/search_results.aspx?Ntt='+enc(q),
+   blurb:'PC-builder superstore with in-store pickup, plus maker parts like Raspberry Pi and Arduino.'},
+  {id:'bestbuy',name:'Best Buy',home:'https://www.bestbuy.com/',s:q=>'https://www.bestbuy.com/site/searchpage.jsp?st='+enc(q),
+   blurb:'Good for PC parts, chargers, cables and iFixit kits you can pick up the same day.'},
+  {id:'newegg',name:'Newegg',home:'https://www.newegg.com/',s:q=>'https://www.newegg.com/p/pl?d='+enc(q),
+   blurb:'Online PC-parts store with testers, thermal paste and build tools.'},
+  {id:'walmart',name:'Walmart',home:'https://www.walmart.com/',s:q=>'https://www.walmart.com/search?q='+enc(q),
+   blurb:'Budget basics and some iFixit kits, often at lower prices.'},
+  {id:'harborfreight',name:'Harbor Freight',home:'https://www.harborfreight.com/',s:q=>'https://www.harborfreight.com/search?q='+enc(q),
+   blurb:'Cheap hand tools, heat guns, multimeters and magnifiers, with stores everywhere.'},
+  {id:'homedepot',name:'Home Depot',home:'https://www.homedepot.com/',s:q=>'https://www.homedepot.com/s/'+enc(q),
+   blurb:'Strong for wire strippers, pliers, meters and shop gear from Klein, Wera and others.'},
+  {id:'adafruit',name:'Adafruit',home:'https://www.adafruit.com/',s:q=>'https://www.adafruit.com/search?q='+enc(q),
+   blurb:'Maker shop with quality soldering gear, breadboards, sensors and great tutorials.'},
+  {id:'sparkfun',name:'SparkFun',home:'https://www.sparkfun.com/',s:q=>'https://www.sparkfun.com/catalogsearch/result/?q='+enc(q),
+   blurb:'Electronics hobby store with tools, kits and parts for building projects.'},
+  {id:'pine64',name:'Pine64',home:'https://pine64.com/',s:()=>'https://pine64.com/?p=158078',
+   blurb:'Maker of the Pinecil soldering iron, sold here at its lowest price.'}
+];
+const S = Object.fromEntries(stores.map(s=>[s.id,s]));
+const ALL = ['amazon','walmart'];
+// t: tool, c: category, p: typical price, q: search text, at: store ids, known: verified prices or direct urls
+const tools = [
+  {c:'Screwdrivers & bits',t:'iFixit Pro Tech Toolkit',p:'$68–80',q:'iFixit Pro Tech Toolkit',
+   why:'An all-in-one kit with 64 bits, spudgers, picks, tweezers and an anti-static strap.',
+   at:['ifixit','amazon','walmart','bestbuy','microcenter','sparkfun'],
+   known:{ifixit:{u:'https://www.ifixit.com/Store/Tools/iFixit-Pro-Tech-Toolkit/IF145-307',p:'$67.96–79.95'},walmart:{u:'https://www.walmart.com/ip/390625585',p:'$70.50'},sparkfun:{u:'https://www.sparkfun.com/ifixit-pro-tech-toolkit.html',p:'$74.95'}}},
+  {c:'Screwdrivers & bits',t:'iFixit Mako 64-bit driver kit',p:'$40–50',q:'iFixit Mako driver kit',
+   why:'Just the precision screwdriver and bits, without the opening tools.',at:['ifixit','amazon','bestbuy','microcenter']},
+  {c:'Screwdrivers & bits',t:'Precision screwdriver set',p:'$15–40',q:'precision screwdriver set electronics',
+   why:'Budget alternative to iFixit. Look for Torx, Pentalobe and Tri-wing bits.',at:['amazon','walmart','harborfreight','homedepot','microcenter','newegg']},
+  {c:'Screwdrivers & bits',t:'#2 magnetic Phillips screwdriver',p:'$5–15',q:'#2 phillips magnetic screwdriver',
+   why:'Fits almost every screw in a desktop PC case and motherboard.',at:['amazon','homedepot','harborfreight','walmart']},
+  {c:'Opening & handling',t:'Spudgers and opening picks',p:'$5–15',q:'spudger opening pick set',
+   why:'Plastic tools that pry open phones, laptops and consoles without scratching them.',at:['ifixit','amazon','walmart','adafruit']},
+  {c:'Opening & handling',t:'ESD-safe tweezers set',p:'$8–20',q:'ESD safe tweezers set',
+   why:'Grabs tiny screws, connectors and components.',at:['amazon','ifixit','adafruit','sparkfun','harborfreight']},
+  {c:'Opening & handling',t:'Heat gun',p:'$15–50',q:'heat gun electronics',
+   why:'Softens adhesive on phones and tablets and shrinks heat-shrink tubing.',at:['harborfreight','homedepot','amazon','walmart']},
+  {c:'Opening & handling',t:'Helping hands / PCB holder',p:'$10–30',q:'helping hands soldering PCB holder',
+   why:'Holds boards and wires steady while you solder.',at:['amazon','adafruit','sparkfun','harborfreight','microcenter']},
+  {c:'Opening & handling',t:'Magnifier lamp',p:'$20–50',q:'magnifying lamp LED',
+   why:'Lights up and enlarges small solder joints and labels.',at:['amazon','harborfreight','homedepot','walmart']},
+  {c:'Workspace & safety',t:'Anti-static wrist strap',p:'$5–10',q:'anti static wrist strap',
+   why:'Protects PC parts from static shocks while you work.',at:['amazon','microcenter','bestbuy','newegg','ifixit','walmart']},
+  {c:'Workspace & safety',t:'Magnetic project mat',p:'$15–30',q:'magnetic project mat screws',
+   why:'Keeps screws in order so they go back in the right holes.',at:['ifixit','amazon']},
+  {c:'Workspace & safety',t:'Silicone soldering mat',p:'$10–20',q:'silicone soldering mat',
+   why:'Heat-resistant surface with compartments for parts.',at:['amazon','walmart','microcenter']},
+  {c:'Workspace & safety',t:'Small-parts organizer',p:'$10–25',q:'small parts organizer box',
+   why:'Storage for screws, resistors and connectors.',at:['harborfreight','homedepot','amazon','walmart']},
+  {c:'Workspace & safety',t:'Solder fume extractor',p:'$25–60',q:'solder fume extractor',
+   why:'A fan with a filter that pulls solder smoke away from your face.',at:['amazon','adafruit','sparkfun','microcenter']},
+  {c:'Soldering',t:'Pinecil V2 soldering iron',p:'$26–38',q:'Pinecil V2 soldering iron',
+   why:'A fast USB-C smart iron and the top pick for a first iron.',at:['pine64','amazon','sparkfun','adafruit'],
+   known:{pine64:{u:'https://pine64.com/?p=158078',p:'$25.99'},sparkfun:{u:'https://www.sparkfun.com/pinecil-smart-mini-portable-soldering-iron.html',p:'$68.50'}}},
+  {c:'Soldering',t:'Soldering station (Hakko FX-888D style)',p:'$50–120',q:'Hakko FX-888D soldering station',
+   why:'A bench iron with a stand, for longer work sessions.',at:['amazon','adafruit','sparkfun','microcenter']},
+  {c:'Soldering',t:'Rosin-core solder, 0.8mm',p:'$8–20',q:'rosin core solder 0.8mm',
+   why:'The metal that joins wires and parts. 63/37 alloy is the easiest to work with.',at:['amazon','adafruit','sparkfun','microcenter','harborfreight','homedepot']},
+  {c:'Soldering',t:'Flux pen or paste',p:'$6–15',q:'soldering flux pen',
+   why:'Helps solder flow and makes joints cleaner.',at:['amazon','adafruit','sparkfun','microcenter']},
+  {c:'Soldering',t:'Desoldering wick + solder sucker',p:'$6–15',q:'desoldering braid solder sucker',
+   why:'Removes solder so you can take parts off a board.',at:['amazon','adafruit','sparkfun','microcenter','harborfreight']},
+  {c:'Soldering',t:'Hot air rework station',p:'$60–150',q:'hot air rework station',
+   why:'For surface-mount parts and advanced board repair.',at:['amazon','microcenter','newegg']},
+  {c:'Testing & measuring',t:'Digital multimeter',p:'$13–40',q:'digital multimeter auto ranging',
+   why:'Checks voltage, continuity and resistance. Auto-ranging is easiest.',at:['amazon','harborfreight','homedepot','microcenter','adafruit','sparkfun','walmart']},
+  {c:'Testing & measuring',t:'Fluke multimeter',p:'$70–250',q:'Fluke multimeter',
+   why:'Professional quality, and it lasts for decades.',at:['amazon','homedepot','newegg']},
+  {c:'Testing & measuring',t:'USB-C power meter',p:'$15–30',q:'USB C power meter tester',
+   why:'Shows the volts and watts going through a USB cable or charger.',at:['amazon','adafruit','microcenter','newegg']},
+  {c:'Testing & measuring',t:'PSU tester',p:'$15–25',q:'ATX power supply tester',
+   why:'Quickly checks whether a PC power supply works.',at:['amazon','microcenter','newegg']},
+  {c:'Testing & measuring',t:'Logic analyzer',p:'$10–40',q:'USB logic analyzer 8 channel',
+   why:'Reads digital signals from microcontrollers and sensors.',at:['amazon','sparkfun','adafruit']},
+  {c:'Testing & measuring',t:'Oscilloscope',p:'$60–400',q:'digital oscilloscope',
+   why:'Shows signals changing over time. An advanced, next-step tool.',at:['amazon','newegg','adafruit','sparkfun']},
+  {c:'Testing & measuring',t:'Bench power supply',p:'$40–100',q:'adjustable DC bench power supply',
+   why:'A safe, adjustable power source for testing your circuits.',at:['amazon','microcenter','newegg','adafruit']},
+  {c:'Cutting & wiring',t:'Flush cutters',p:'$6–25',q:'flush cutters electronics',
+   why:'Trims component legs and zip ties flat.',at:['amazon','adafruit','sparkfun','homedepot','harborfreight','microcenter']},
+  {c:'Cutting & wiring',t:'Wire strippers',p:'$10–30',q:'wire stripper 20-30 AWG',
+   why:'Removes insulation cleanly. Get one that handles thin wire, 20–30 AWG.',at:['homedepot','harborfreight','amazon','adafruit','sparkfun']},
+  {c:'Cutting & wiring',t:'Needle-nose pliers',p:'$5–20',q:'needle nose pliers small',
+   why:'Bends leads and reaches into tight spots.',at:['homedepot','harborfreight','amazon','walmart']},
+  {c:'Cutting & wiring',t:'Crimping tool (Dupont/JST)',p:'$20–40',q:'dupont crimping tool',
+   why:'Makes your own connectors and jumper cables.',at:['amazon','adafruit','sparkfun']},
+  {c:'Cutting & wiring',t:'Heat-shrink tubing kit',p:'$7–15',q:'heat shrink tubing kit',
+   why:'Insulates soldered wire joints.',at:['amazon','harborfreight','homedepot','adafruit','microcenter']},
+  {c:'PC building & upkeep',t:'Thermal paste',p:'$6–12',q:'Arctic MX-4 thermal paste',
+   why:'Goes between the CPU and the cooler. Get it for re-pasting.',at:['amazon','microcenter','bestbuy','newegg']},
+  {c:'PC building & upkeep',t:'99% isopropyl alcohol',p:'$6–12',q:'99% isopropyl alcohol',
+   why:'Cleans off old thermal paste and flux residue.',at:['amazon','walmart','homedepot']},
+  {c:'PC building & upkeep',t:'Electric air duster',p:'$30–60',q:'electric air duster computer',
+   why:'Blows dust out of PCs and keyboards, and never runs out like canned air.',at:['amazon','bestbuy','microcenter','walmart','newegg']},
+  {c:'PC building & upkeep',t:'Velcro cable ties',p:'$6–12',q:'velcro cable ties',
+   why:'Reusable ties for neat cable management.',at:['amazon','homedepot','walmart','bestbuy']},
+  {c:'PC building & upkeep',t:'SATA/NVMe to USB adapter',p:'$10–30',q:'NVMe SATA to USB adapter enclosure',
+   why:'Reads or copies drives you pulled out of old computers.',at:['amazon','microcenter','bestbuy','newegg']},
+  {c:'PC building & upkeep',t:'USB flash drive for installers',p:'$8–15',q:'32GB USB flash drive',
+   why:'For installing Windows or Linux and flashing BIOS updates.',at:['amazon','bestbuy','microcenter','walmart','newegg']},
+  {c:'PC building & upkeep',t:'Network cable tester + RJ45 crimper',p:'$15–35',q:'RJ45 crimper cable tester kit',
+   why:'Makes and tests Ethernet cables.',at:['amazon','homedepot','microcenter','newegg']},
+  {c:'PC building & upkeep',t:'Headlamp or flexible flashlight',p:'$8–25',q:'LED headlamp',
+   why:'Lights up the inside of dark PC cases.',at:['harborfreight','homedepot','amazon','walmart']},
+  {c:'Prototyping',t:'Breadboard + jumper wire kit',p:'$8–20',q:'breadboard jumper wire kit',
+   why:'Lets you build circuits without soldering.',at:['amazon','adafruit','sparkfun','microcenter']},
+  {c:'Prototyping',t:'Arduino starter kit',p:'$30–90',q:'Arduino starter kit',
+   why:'Learn electronics and coding with sensors, LEDs and motors.',at:['amazon','microcenter','adafruit','sparkfun']},
+  {c:'Prototyping',t:'Raspberry Pi',p:'$35–80',q:'Raspberry Pi 5',
+   why:'A tiny computer for builds like cyberdecks and servers.',at:['microcenter','adafruit','sparkfun','amazon']},
+  {c:'Prototyping',t:'Resistor, LED & capacitor assortment',p:'$10–20',q:'resistor LED capacitor assortment kit',
+   why:'A stock of common parts for experimenting and repairs.',at:['amazon','adafruit','sparkfun','microcenter']}
+];
+const cats = ['All', ...new Set(tools.map(t=>t.c))];
+const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let store = 'all', cat = 'All', query = '';
+try{ const v = JSON.parse(localStorage.getItem('toolStores')||'{}'); if(v.store) store=v.store; if(v.cat) cat=v.cat; }catch(e){}
+if(store!=='all' && !S[store]) store='all';
+if(!cats.includes(cat)) cat='All';
+const save = () => { try{ localStorage.setItem('toolStores', JSON.stringify({store,cat})); }catch(e){} };
+const linkFor = (t,id) => {
+  const k = t.known && t.known[id];
+  return k ? `<a class="s known" data-p="${esc(k.p)}" href="${esc(k.u)}" target="_blank" rel="noopener">${esc(S[id].name)}</a>`
+           : `<a class="s" href="${esc(S[id].s(t.q))}" target="_blank" rel="noopener">${esc(S[id].name)}</a>`;
+};
+const renderFilters = () => {
+  document.getElementById('storeFilter').innerHTML =
+    [`<button class="f" data-store="all" aria-pressed="${store==='all'}">All stores</button>`]
+    .concat(stores.map(s=>`<button class="f" data-store="${s.id}" aria-pressed="${store===s.id}">${esc(s.name)}</button>`)).join('');
+  document.getElementById('catFilter').innerHTML =
+    cats.map(c=>`<button class="f" data-cat="${esc(c)}" aria-pressed="${cat===c}">${esc(c)}</button>`).join('');
+};
+const renderStores = () => {
+  const list = store==='all' ? stores : [S[store]];
+  document.getElementById('stores').innerHTML = list.map(s=>{
+    const n = tools.filter(t=>t.at.includes(s.id)).length;
+    return `<article class="store"><h3>${esc(s.name)}</h3><p>${esc(s.blurb)}</p><p><strong>${n}</strong> tools on this page</p>
+      <a class="go" href="${esc(s.home)}" target="_blank" rel="noopener">Visit ${esc(s.name)}</a></article>`;
+  }).join('');
+};
+const renderTools = () => {
+  const ql = query.trim().toLowerCase();
+  const shown = tools.filter(t => (store==='all'||t.at.includes(store)) && (cat==='All'||t.c===cat) &&
+    (!ql || (t.t+' '+t.why+' '+t.c).toLowerCase().includes(ql)));
+  document.getElementById('toolsHead').textContent = `Tools (${shown.length})`;
+  if(!shown.length){ document.getElementById('tools').innerHTML = '<div class="empty">No tools match. Try another store, category or search.</div>'; return; }
+  let html = '', last = '';
+  for(const t of shown){
+    if(t.c!==last){ html += `<div class="cat">${esc(t.c)}</div>`; last = t.c; }
+    const ids = store==='all' ? t.at : [store];
+    html += `<article class="tool"><div class="top"><h3>${esc(t.t)}</h3><span class="price">${esc(t.p)}</span></div>
+      <p class="why">${esc(t.why)}</p><div class="links">${ids.map(id=>linkFor(t,id)).join('')}</div></article>`;
+  }
+  document.getElementById('tools').innerHTML = html;
+};
+const all = () => { renderFilters(); renderStores(); renderTools(); };
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('button.f');
+  if(!b) return;
+  if(b.dataset.store){ store = b.dataset.store; }
+  if(b.dataset.cat){ cat = b.dataset.cat; }
+  save(); all();
+});
+document.getElementById('q').addEventListener('input', e => { query = e.target.value; renderTools(); });
+all();
+}
+</script>
+</body>
+</html>

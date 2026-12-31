@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CODE RUNNER</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0b0f14;--panel:#111821;--panel2:#16202b;--line:#223041;--text:#d9e3ee;--muted:#8193a7;
+  --accent:#3ee6a0;--accent2:#5aa9ff;--err:#ff6b7a;--warn:#ffc35a;
+  --mono:'JetBrains Mono',ui-monospace,Consolas,monospace;--sans:'Inter',system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:14px}
+button,select,textarea,input{font:inherit;color:inherit}
+header{display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--panel)}
+.logo{font-family:var(--mono);font-weight:600;letter-spacing:.08em;font-size:15px}
+.logo b{color:var(--accent)}
+.tag{font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:2px 8px}
+header .sp{flex:1}
+select{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:6px 8px}
+.app{display:grid;grid-template-columns:minmax(0,1fr);height:calc(100% - 53px)}.app>.pane:first-child,.noai,#fix,#explain{display:none!important}
+@media (max-width:860px){.app{grid-template-columns:1fr;grid-template-rows:auto auto;height:auto}.pane{min-height:70vh}}
+.pane{display:flex;flex-direction:column;min-height:0;border-right:1px solid var(--line)}
+.pane h2{margin:0;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);padding:10px 14px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px}
+.pane h2 .sp{flex:1}
+#chat{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:12px}
+.msg{max-width:100%;line-height:1.55}
+.msg.user{align-self:flex-end;background:#18324a;border:1px solid #24486a;border-radius:12px 12px 2px 12px;padding:8px 12px;max-width:85%;white-space:pre-wrap}
+.msg.ai{background:var(--panel);border:1px solid var(--line);border-radius:12px 12px 12px 2px;padding:10px 14px}
+.msg.ai p{margin:.4em 0}
+.msg code{font-family:var(--mono);background:#0d141c;border:1px solid var(--line);border-radius:4px;padding:0 4px;font-size:12.5px}
+.cb{margin:8px 0;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#0a1017}
+.cb .bar{display:flex;align-items:center;gap:6px;padding:4px 8px;background:var(--panel2);font-family:var(--mono);font-size:11px;color:var(--muted)}
+.cb .bar .sp{flex:1}
+.cb pre{margin:0;padding:10px 12px;overflow:auto;font-family:var(--mono);font-size:12.5px;line-height:1.5}
+.btn{background:var(--panel2);border:1px solid var(--line);border-radius:7px;padding:5px 10px;cursor:pointer;font-size:12px}
+.btn:hover{border-color:var(--accent2)}
+.btn.primary{background:var(--accent);color:#04120b;border-color:var(--accent);font-weight:600}
+.btn.primary:hover{filter:brightness(1.1)}
+.btn:disabled{opacity:.5;cursor:default}
+.composer{border-top:1px solid var(--line);padding:10px;display:flex;gap:8px;align-items:flex-end;background:var(--panel)}
+.composer textarea{flex:1;resize:none;min-height:42px;max-height:180px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;outline:none}
+.composer textarea:focus,#editor:focus{border-color:var(--accent2)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding:0 14px 10px}
+.chip{font-size:12px;border:1px dashed var(--line);border-radius:999px;padding:4px 10px;cursor:pointer;color:var(--muted);background:none}
+.chip:hover{color:var(--text);border-color:var(--accent)}
+.edwrap{flex:1;display:flex;min-height:0;position:relative}
+#gutter{width:44px;padding:12px 6px 12px 0;text-align:right;color:#4b5d72;font-family:var(--mono);font-size:13px;line-height:1.55;background:var(--panel);overflow:hidden;user-select:none;white-space:pre}
+#editor{flex:1;resize:none;border:0;border-left:1px solid var(--line);outline:none;background:#0a1017;padding:12px 14px;font-family:var(--mono);font-size:13px;line-height:1.55;tab-size:4;white-space:pre;overflow:auto}
+.tools{display:flex;gap:6px;flex-wrap:wrap;padding:8px 10px;border-top:1px solid var(--line);background:var(--panel)}
+.tools .sp{flex:1}
+#outwrap{height:34%;min-height:140px;display:flex;flex-direction:column;border-top:1px solid var(--line)}
+#out{flex:1;overflow:auto;margin:0;padding:10px 14px;font-family:var(--mono);font-size:12.5px;line-height:1.5;white-space:pre-wrap;background:#070b10}
+#out .e{color:var(--err)} #out .s{color:var(--muted)} #out .ok{color:var(--accent)}
+#preview{flex:1;border:0;background:#fff;display:none}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--muted);display:inline-block}
+.dot.on{background:var(--accent);box-shadow:0 0 8px var(--accent)}
+.notice{margin:14px;padding:10px 12px;border:1px solid #5a4a20;background:#211b0d;color:var(--warn);border-radius:8px;font-size:13px;display:none}
+.thinking{color:var(--muted);font-style:italic}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">CODE<b>_</b>RUNNER</div>
+  <span class="tag">Python, JavaScript and HTML in your browser</span>
+  <div class="sp"></div>
+  <label class="tag noai" style="border:0">AI model</label>
+  <select class="noai" id="tier" title="Pick how hard the AI thinks">
+    <option value="quick">Runner Quick (fast)</option>
+    <option value="default" selected>Runner Standard</option>
+    <option value="complex">Runner Deep (hard problems)</option>
+  </select>
+</header>
+
+<div class="app">
+  <section class="pane">
+    <h2><span class="dot" id="aidot"></span> AI assistant <span class="sp"></span><button class="btn" id="clear">New chat</button></h2>
+    <div class="notice" id="ainotice">The AI isn't available in this view. The code runner still works.</div>
+    <div id="chat"></div>
+    <div class="chips" id="chips">
+      <button class="chip">Write a Python function that checks if a word is a palindrome</button>
+      <button class="chip">Explain the code in my editor</button>
+      <button class="chip">Make a simple number guessing game in JavaScript</button>
+      <button class="chip">Build a tiny HTML page with a button counter</button>
+    </div>
+    <form class="composer" id="form">
+      <textarea id="prompt" rows="1" placeholder="Ask CODE RUNNER to write, explain, or fix code…"></textarea>
+      <label class="tag" style="display:flex;align-items:center;gap:4px;white-space:nowrap"><input type="checkbox" id="withcode" checked> include editor</label>
+      <button class="btn primary" id="send" type="submit">Ask AI</button>
+    </form>
+  </section>
+
+  <section class="pane" style="border-right:0">
+    <h2>Editor <span class="sp"></span>
+      <select id="lang">
+        <option value="python">Python</option>
+        <option value="javascript">JavaScript</option>
+        <option value="html">HTML</option>
+      </select>
+    </h2>
+    <div class="edwrap">
+      <div id="gutter">1</div>
+      <textarea id="editor" spellcheck="false"></textarea>
+    </div>
+    <div class="tools">
+      <button class="btn primary" id="run">▶ Run</button>
+      <button class="btn" id="fix">Ask AI to fix</button>
+      <button class="btn" id="explain">Explain</button>
+      <div class="sp"></div>
+      <button class="btn" id="copy">Copy code</button>
+      <button class="btn" id="clr">Clear output</button>
+    </div>
+    <div id="outwrap">
+      <h2 style="border-top:0">Output <span class="sp"></span><span id="status" class="tag">ready</span></h2>
+      <pre id="out"></pre>
+      <iframe id="preview" sandbox="allow-scripts" title="HTML preview"></iframe>
+    </div>
+  </section>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const chat=$('#chat'), prompt=$('#prompt'), editor=$('#editor'), gutter=$('#gutter'), out=$('#out'), langSel=$('#lang'), statusEl=$('#status'), preview=$('#preview');
+
+const SAMPLES={
+python:`# Welcome to CODE RUNNER!
+# Write Python here and press Run.
+
+def fizzbuzz(n):
+    for i in range(1, n + 1):
+        if i % 15 == 0:
+            print("FizzBuzz")
+        elif i % 3 == 0:
+            print("Fizz")
+        elif i % 5 == 0:
+            print("Buzz")
+        else:
+            print(i)
+
+fizzbuzz(15)
+`,
+javascript:`// JavaScript runs in a sandboxed worker
+const squares = [1,2,3,4,5].map(n => n * n);
+console.log("Squares:", squares);
+console.log("Sum:", squares.reduce((a,b) => a + b, 0));
+`,
+html:`<!DOCTYPE html>
+<html><body style="font-family:sans-serif;text-align:center;padding:40px">
+  <h1>Hello from CODE RUNNER</h1>
+  <button onclick="n.textContent=+n.textContent+1">Click me</button>
+  <p>Clicks: <span id="n">0</span></p>
+</body></html>
+`};
+const drafts={python:SAMPLES.python,javascript:SAMPLES.javascript,html:SAMPLES.html};
+try{const d=JSON.parse(localStorage.getItem('cr_drafts')||'null'); if(d) Object.assign(drafts,d);}catch(e){}
+let lang='python';
+try{lang=localStorage.getItem('cr_lang')||'python';}catch(e){}
+langSel.value=lang; editor.value=drafts[lang]; updGutter();
+
+function saveDraft(){drafts[lang]=editor.value;try{localStorage.setItem('cr_drafts',JSON.stringify(drafts));localStorage.setItem('cr_lang',lang);}catch(e){}}
+function updGutter(){const n=editor.value.split('\n').length;let s='';for(let i=1;i<=n;i++)s+=i+'\n';gutter.textContent=s;gutter.scrollTop=editor.scrollTop;}
+editor.addEventListener('input',()=>{updGutter();saveDraft();});
+editor.addEventListener('scroll',()=>gutter.scrollTop=editor.scrollTop);
+editor.addEventListener('keydown',e=>{
+  if(e.key==='Tab'){e.preventDefault();const s=editor.selectionStart,en=editor.selectionEnd;editor.setRangeText('    ',s,en,'end');updGutter();saveDraft();}
+  if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();runCode();}
+});
+langSel.addEventListener('change',()=>{saveDraft();lang=langSel.value;editor.value=drafts[lang];updGutter();saveDraft();});
+
+function setStatus(t){statusEl.textContent=t;}
+function print(text,cls){const sp=document.createElement('span');if(cls)sp.className=cls;sp.textContent=text;out.appendChild(sp);out.scrollTop=out.scrollHeight;}
+$('#clr').onclick=()=>{out.textContent='';};
+$('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(editor.value);setStatus('copied');}catch(e){setStatus('copy blocked');}};
+
+/* ---------- Runners ---------- */
+let pyodide=null, pyLoading=null, lastError='';
+function loadPy(){
+  if(pyodide) return Promise.resolve(pyodide);
+  if(pyLoading) return pyLoading;
+  pyLoading=new Promise((res,rej)=>{
+    setStatus('loading Python…');print('Loading Python (first run only)…\n','s');
+    const s=document.createElement('script');
+    s.src='https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js';
+    s.onload=async()=>{try{pyodide=await loadPyodide({indexURL:'https://cdn.jsdelivr.net/pyodide/v0.26.4/full/'});res(pyodide);}catch(e){rej(e);}};
+    s.onerror=()=>rej(new Error('Could not load Python runtime'));
+    document.head.appendChild(s);
+  });
+  return pyLoading;
+}
+async function runPython(code){
+  const py=await loadPy();
+  py.setStdout({batched:t=>print(t+'\n')});
+  py.setStderr({batched:t=>{print(t+'\n','e');lastError+=t+'\n';}});
+  try{
+    await py.loadPackagesFromImports(code);
+    py.globals.set('__cr_code',code);
+    await py.runPythonAsync(`import builtins
+def _cr_input(p=''):
+    raise RuntimeError("input() isn't supported in the web runner. Set the value in code instead.")
+builtins.input=_cr_input
+exec(compile(__cr_code,'main.py','exec'),{'__name__':'__main__'})`);
+    return true;
+  }catch(e){
+    let msg=String(e.message||e);
+    const i=msg.indexOf('File "main.py"'); if(i>0) msg='Traceback (most recent call last):\n  '+msg.slice(i);
+    print(msg+'\n','e');lastError+=msg;return false;
+  }
+}
+function runJS(code){
+  return new Promise(resolve=>{
+    const src=`const fmt=a=>a.map(x=>{if(typeof x==='string')return x;try{return JSON.stringify(x)}catch(e){return String(x)}}).join(' ');
+['log','info','warn','error'].forEach(k=>{console[k]=(...a)=>postMessage({k,t:fmt(a)})});
+onmessage=async e=>{try{await (async()=>{${'\n'}eval(e.data)${'\n'}})();postMessage({done:true})}catch(err){postMessage({k:'error',t:String(err&&err.stack||err)});postMessage({done:true,fail:true})}}`;
+    const w=new Worker(URL.createObjectURL(new Blob([src],{type:'text/javascript'})));
+    const timer=setTimeout(()=>{w.terminate();print('Stopped: ran longer than 10 seconds.\n','e');lastError+='Timeout\n';resolve(false);},10000);
+    w.onmessage=e=>{const d=e.data;if(d.done){clearTimeout(timer);w.terminate();resolve(!d.fail);return;}
+      if(d.k==='error'){print(d.t+'\n','e');lastError+=d.t+'\n';}else print(d.t+'\n');};
+    w.onerror=e=>{clearTimeout(timer);print(String(e.message)+'\n','e');lastError+=e.message;w.terminate();resolve(false);};
+    w.postMessage(code);
+  });
+}
+async function runCode(){
+  saveDraft(); lastError=''; const code=editor.value;
+  $('#run').disabled=true;
+  if(lang==='html'){out.style.display='none';preview.style.display='block';preview.srcdoc=code;setStatus('preview');$('#run').disabled=false;return;}
+  out.style.display='block';preview.style.display='none';
+  print(`\n▶ Running ${lang}…\n`,'s'); setStatus('running');
+  const t0=performance.now(); let ok=false;
+  try{ok= lang==='python'? await runPython(code) : await runJS(code);}catch(e){print(String(e)+'\n','e');lastError=String(e);}
+  const ms=Math.round(performance.now()-t0);
+  print(ok?`✔ finished in ${ms} ms\n`:`✖ failed after ${ms} ms\n`,ok?'ok':'e');
+  setStatus(ok?'done':'error'); $('#run').disabled=false;
+}
+$('#run').onclick=runCode;
+
+/* ---------- AI ---------- */
+let sample=null, history=[], busy=false, ctrl=null;
+const SYSTEM=`You are CODE RUNNER, a friendly, sharp coding assistant built into a web code editor that can run Python (Pyodide, no input()), JavaScript (console output only, no DOM) and HTML (live preview).
+Rules:
+- Be concise and practical. Explain like a helpful senior dev.
+- Put every complete program in ONE fenced code block with a language tag (python, javascript or html) so the user can press "Run" on it.
+- Prefer code that prints its results so the output is visible.
+- When fixing code, show the full corrected program, then briefly say what was wrong.`;
+
+(async()=>{
+  try{sample=await claude.use('sample');}catch(e){sample=null;}
+  if(sample){$('#aidot').classList.add('on');}
+  else{$('#ainotice').style.display='block';$('#send').disabled=true;}
+})();
+
+function esc(s){return s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function inline(s){
+  return esc(s).replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>');
+}
+function render(md){
+  const wrap=document.createElement('div');
+  const parts=md.split(/```/);
+  parts.forEach((part,i)=>{
+    if(i%2===1){
+      const nl=part.indexOf('\n'); let lg=(nl>=0?part.slice(0,nl):'').trim().toLowerCase(); const code=nl>=0?part.slice(nl+1).replace(/\n$/,''):part;
+      if(lg==='js')lg='javascript'; if(lg==='py')lg='python';
+      const cb=document.createElement('div');cb.className='cb';
+      const runnable=['python','javascript','html'].includes(lg);
+      cb.innerHTML=`<div class="bar">${esc(lg||'code')}<span class="sp"></span>${runnable?'<button class="btn" data-a="load">Open in editor</button><button class="btn primary" data-a="run">▶ Run</button>':''}<button class="btn" data-a="copy">Copy</button></div><pre></pre>`;
+      cb.querySelector('pre').textContent=code;
+      cb.querySelectorAll('button').forEach(b=>b.onclick=async()=>{
+        const a=b.dataset.a;
+        if(a==='copy'){try{await navigator.clipboard.writeText(code);b.textContent='Copied';}catch(e){b.textContent='Blocked';}return;}
+        saveDraft(); lang=lg; langSel.value=lg; editor.value=code; updGutter(); saveDraft();
+        if(a==='run') runCode();
+      });
+      wrap.appendChild(cb);
+    }else{
+      part.split(/\n{2,}/).forEach(p=>{if(!p.trim())return;
+        const lines=p.split('\n');
+        if(lines.every(l=>/^\s*([-*]|\d+\.)\s/.test(l))){const ul=document.createElement('ul');lines.forEach(l=>{const li=document.createElement('li');li.innerHTML=inline(l.replace(/^\s*([-*]|\d+\.)\s/,''));ul.appendChild(li);});wrap.appendChild(ul);}
+        else if(/^#{1,4}\s/.test(p)){const h=document.createElement('p');h.innerHTML='<b>'+inline(p.replace(/^#+\s/,''))+'</b>';wrap.appendChild(h);}
+        else{const el=document.createElement('p');el.innerHTML=inline(p).replace(/\n/g,'<br>');wrap.appendChild(el);}
+      });
+    }
+  });
+  return wrap;
+}
+function addMsg(role,text){
+  const d=document.createElement('div');d.className='msg '+role;
+  if(role==='user')d.textContent=text;else d.appendChild(render(text));
+  chat.appendChild(d);chat.scrollTop=chat.scrollHeight;return d;
+}
+addMsg('ai',"Hey! I'm **CODE RUNNER**. Ask me to write, explain or fix code. Any code I write gets a **▶ Run** button, so you can test it right here.");
+
+async function ask(text,{attach}={}){
+  if(!sample||busy||!text.trim())return;
+  busy=true;$('#send').disabled=true;$('#chips').style.display='none';
+  addMsg('user',text);
+  let full=text;
+  if(attach){full+=`\n\nMy current ${lang} code in the editor:\n\`\`\`${lang}\n${editor.value}\n\`\`\``;
+    if(lastError) full+=`\n\nLast run error output:\n\`\`\`\n${lastError.slice(-3000)}\n\`\`\``;}
+  history.push({role:'user',content:full});
+  const msgs=history.slice(-12); msgs[0]={...msgs[0]};
+  const input=[{role:'user',content:SYSTEM+'\n\n---\n\n'+msgs[0].content},...msgs.slice(1)];
+  if(input[0].role!=='user')input.shift();
+  const box=document.createElement('div');box.className='msg ai';box.innerHTML='<span class="thinking">Thinking…</span>';chat.appendChild(box);chat.scrollTop=chat.scrollHeight;
+  ctrl=new AbortController(); let last=0;
+  try{
+    const r=await sample(input,{modelTier:$('#tier').value,cache:false,signal:ctrl.signal,onText:({text})=>{
+      const now=Date.now(); if(now-last<120)return; last=now;
+      box.innerHTML='';box.appendChild(render(text));chat.scrollTop=chat.scrollHeight;}});
+    box.innerHTML='';box.appendChild(render(r.text));
+    history.push({role:'assistant',content:r.text});
+  }catch(e){
+    if(e&&e.code==='not_granted'){box.innerHTML='<span class="thinking">AI access was not allowed. Reload the page to be asked again.</span>';}
+    else if(e&&e.code==='rate_limited'){box.innerHTML='<span class="thinking">The AI is busy right now. Wait a moment and try again.</span>';}
+    else{box.innerHTML='';box.appendChild(render((e&&e.text)||'Something went wrong: '+(e&&e.message||e)));}
+    history.pop();
+  }
+  chat.scrollTop=chat.scrollHeight;busy=false;$('#send').disabled=false;
+}
+$('#form').onsubmit=e=>{e.preventDefault();const t=prompt.value;prompt.value='';prompt.style.height='';ask(t,{attach:$('#withcode').checked});};
+prompt.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('#form').requestSubmit();}});
+prompt.addEventListener('input',()=>{prompt.style.height='auto';prompt.style.height=Math.min(prompt.scrollHeight,180)+'px';});
+document.querySelectorAll('.chip').forEach(c=>c.onclick=()=>ask(c.textContent,{attach:/editor/.test(c.textContent)}));
+$('#fix').onclick=()=>ask(lastError?'This code has an error. Please fix it.':'Review this code, fix any bugs and improve it.',{attach:true});
+$('#explain').onclick=()=>ask('Explain what this code does, step by step.',{attach:true});
+$('#clear').onclick=()=>{if(ctrl)ctrl.abort();history=[];chat.innerHTML='';addMsg('ai',"New chat started. What are we building?");};
+</script>
+</body>
+</html>

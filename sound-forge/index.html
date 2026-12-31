@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sound forge</title>
+<meta name="description" content="A sound maker for games. Pick a car crash, glass, tire skid, hull groan, gun, punch, slash or power-up, shape it with sliders, hear it at once and save it. Live engines follow a pedal. Every sound shows as a glowing heat picture on a dark page. Also known as a sound effect generator, SFX maker or procedural audio tool.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;800&family=Saira:wght@400;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Sound forge</h1>
+  <nav id="tabs" class="scroll" aria-label="Kinds of sound"></nav>
+</header>
+<main>
+  <section id="stage" aria-label="Sound picture">
+    <canvas id="scope" tabindex="0" role="button" aria-label="Play the sound"></canvas>
+    <div id="plate"><strong id="what"></strong><span id="use"></span></div>
+    <div id="dash" hidden><b id="rpm">0</b><small>rpm</small><i id="gear"></i></div>
+    <p id="say" role="status"></p>
+  </section>
+  <section id="list" class="scroll" aria-label="Sounds"></section>
+  <section id="bench">
+    <div id="run">
+      <button id="play" class="go">Play</button>
+      <button id="next">New take</button>
+      <button id="five">Five in a row</button>
+      <button id="twist">Surprise me</button>
+      <button id="undo" disabled>Undo</button>
+      <button id="reset">Reset</button>
+    </div>
+    <div id="ride" hidden>
+      <button id="pedal" class="go">Hold to rev</button>
+      <button id="drive" aria-pressed="false">Drive it</button>
+      <button id="stop">Engine off</button>
+      <button id="eundo" disabled>Undo</button>
+      <button id="ereset">Reset</button>
+    </div>
+    <div id="knobs"></div>
+    <div id="keep">
+      <h2>Save it</h2>
+      <div class="row" id="saverow"></div>
+      <p id="note" role="status"></p>
+      <details id="recipe"><summary>Recipe</summary>
+        <p>A recipe is the whole sound in one line. Copy it to share a sound, or paste one here to load it.</p>
+        <textarea id="code" rows="3" spellcheck="false" aria-label="Recipe"></textarea>
+        <div class="row"><button id="copy">Copy recipe</button><button id="paste">Load what's in the box</button></div>
+      </details>
+    </div>
+  </section>
+  <section id="mine" hidden></section>
+  <section id="packs" hidden></section>
+</main>
+<script src="forge.js"></script>
+<script src="engine.js"></script>
+<script src="scope.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

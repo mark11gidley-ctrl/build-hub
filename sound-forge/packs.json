@@ -1,0 +1,26 @@
+[
+ {
+  "file": "packs/crashworks.zip",
+  "name": "Crashworks",
+  "what": "14 sounds, 58 files. Crumples by speed, glass, skids, scrapes and loose parts, with live engines.",
+  "mb": 1.2
+ },
+ {
+  "file": "packs/ship-sim.zip",
+  "name": "Realistic Ship Sim, 2D and 3D",
+  "what": "22 sounds, 93 files. Groans, buckling, floods, splashes, guns, implosions, horns and sea.",
+  "mb": 3.6
+ },
+ {
+  "file": "packs/kageburst.zip",
+  "name": "KAGEBURST",
+  "what": "21 sounds, 99 files. Four weights of punch, blades, parries, slams, dashes, beams and auras.",
+  "mb": 1.6
+ },
+ {
+  "file": "packs/ragdoll.zip",
+  "name": "MEATSPACE and the ragdoll games",
+  "what": "23 sounds, 112 files. Falls, bones, wet hits, blades, guns, blasts and steps on five grounds.",
+  "mb": 1.6
+ }
+]
