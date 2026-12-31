@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Idea board</title>
+<meta name="description" content="Hundreds of ideas for games, AI experiments and gadgets. Save the ones you like, or share one you want built.">
+<meta property="og:title" content="Idea board"><meta property="og:description" content="Hundreds of ideas for games, AI experiments and gadgets. Save the ones you like, or share one you want built."><meta property="og:type" content="website"><meta property="og:url" content="https://mark11gidley-ctrl.github.io/build-hub/ideas/"><meta property="og:image" content="https://mark11gidley-ctrl.github.io/build-hub/img/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../img/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=Barlow:wght@500;600&family=Share+Tech+Mono&display=swap">
+<style>
+:root{--k:#07070d;--p:#101826;--c:#2de2e6;--y:#fcee0a;--m:#ff4d84;--w:#f2f4ff;--d:#8fb6c2;--l:#17474d}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{color-scheme:dark;margin:0;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);background:var(--k);color:var(--w);font:500 16px/1.4 Barlow,system-ui,sans-serif;overflow:hidden}
+h1,h2,button,input,select,.mono{font-family:"Share Tech Mono",ui-monospace,Consolas,monospace;font-weight:400}
+h1,h2,p{margin:0}ol,ul{list-style:none;margin:0;padding:0}
+button,input,select{font-size:16px;color:inherit}
+button{cursor:pointer;touch-action:manipulation;border:0;background:none;border-radius:0}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:2px solid #fff;outline-offset:-2px}
+.in{width:100%;max-width:860px;margin:0 auto;padding-inline:14px}
+header{background:var(--k);border-bottom:2px solid var(--c);padding-block:10px}
+h1{font-size:26px;line-height:1.15;color:var(--c);text-transform:uppercase}
+#back{float:right;min-height:44px;padding:11px 0 11px 14px;margin:-8px 0;font-size:16px;text-transform:uppercase}
+main{overflow-y:auto;overflow-x:clip;position:relative;overscroll-behavior:contain;background:repeating-linear-gradient(#2de2e60d 0 1px,transparent 1px 14px)}
+/* cut corner: edge color --e, fill --f */
+.cut{--e:var(--c);--f:var(--k);--n:10px;position:relative;isolation:isolate;background:var(--e);clip-path:polygon(0 0,100% 0,100% calc(100% - var(--n)),calc(100% - var(--n)) 100%,0 100%)}
+.cut::before{content:"";position:absolute;inset:1.5px;z-index:-1;background:var(--f);clip-path:inherit}
+.cut:focus-visible{--e:#fff;text-decoration:underline;outline:0}
+#tabs{display:flex;gap:6px;margin-top:10px}
+#tabs button{flex:1 1 auto;min-height:44px;padding:0 6px;white-space:nowrap;font-size:14px;color:var(--c);text-transform:uppercase}
+#tabs button[aria-pressed=true]{--f:var(--c);color:var(--k)}
+#find{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+#q,#kind{width:100%;height:44px;border:1.5px solid var(--l);border-radius:0;background:var(--p);color:var(--w);padding:0 10px;outline-offset:0}
+#q::placeholder{color:var(--d);opacity:1}
+#kind option{background:#101826;color:#f2f4ff}
+#list{padding-block:4px 40px}
+.j{border-bottom:1px solid var(--l)}
+.h{display:grid;grid-template-columns:40px minmax(0,1fr) auto 14px;gap:8px;align-items:center;width:100%;min-height:54px;padding:8px 2px;text-align:left}
+.h .no{color:var(--d);font-size:17px}
+.nm{font:700 24px/1.05 "Barlow Condensed","Arial Narrow",sans-serif;text-transform:uppercase;overflow-wrap:break-word}
+.nm small{display:block;font:400 13px/1.3 "Share Tech Mono",monospace;color:var(--y);margin-top:3px}
+.big{color:var(--m)}.medium{color:var(--y)}.small{color:var(--c)}
+.h .sz{font-size:15px;text-transform:uppercase}
+.h::after{content:"";width:8px;height:8px;border:solid var(--c);border-width:2px 2px 0 0;transform:rotate(45deg)}
+.j.on{--e:var(--y);--f:var(--p);--n:16px;margin:8px -8px;padding:0 10px 12px 14px;border:0}
+.j.on::after{content:"";position:absolute;inset:0 auto 0 0;width:6px;background:var(--y)}
+.on .no,.on .nm{color:var(--y)}.on .h::after{border-color:var(--y);transform:rotate(135deg)}
+.more p{margin-bottom:9px}.more .meta{color:var(--d);font-size:15px}
+.more b{color:var(--y);font-weight:600}
+.b{display:grid;grid-template-columns:1.6fr 1fr;gap:8px;margin-top:12px}
+.take,.save{min-height:50px;text-transform:uppercase;padding:0 8px}
+.take{--e:var(--y);--f:var(--y);color:var(--k);font-size:19px}
+.save{--e:var(--y);color:var(--y);font-size:17px}.save[aria-pressed=true]{--f:#3a370a}
+.lo{min-height:44px;color:var(--d);text-decoration:underline;text-underline-offset:4px;padding:0 4px}
+
+@media(prefers-reduced-motion:no-preference){.more{animation:op .16s ease-out}@keyframes op{from{opacity:0;transform:translateY(-8px)}}}
+/* saved */
+.sub{color:var(--d);padding:10px 0}
+.k{border-bottom:1px solid var(--l)}
+.kr{display:grid;grid-template-columns:44px minmax(0,1fr)}
+.k.drag{position:relative;z-index:2;background:var(--p);box-shadow:0 0 0 2px var(--y)}
+.k .h{grid-template-columns:minmax(0,1fr) auto 14px}
+.grip{touch-action:none;cursor:grab;display:grid;place-items:center;padding:0;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.grip svg{width:20px;height:20px;fill:var(--c);pointer-events:none}
+.k.on{--e:var(--y);--f:var(--p);--n:16px;margin:8px -8px;padding:0 10px 12px 6px;border:0}
+.k .more{padding-left:8px}
+.mv{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
+.mv button{min-height:44px;border:1.5px solid var(--l);font-size:15px;padding:0}
+#allgo{width:100%;margin-top:16px}
+/* active */
+h2{font-size:20px;color:var(--c);text-transform:uppercase;padding:18px 0 6px}
+.a{border-left:6px solid var(--m);background:var(--p);padding:12px 14px;margin-top:8px}
+.a p{margin-top:6px}.a .mono{color:var(--m);text-transform:uppercase}
+#done li{padding:9px 0;border-bottom:1px solid var(--l)}
+a{color:var(--c)}
+#fine{color:var(--d);font-size:15px;margin-top:16px;max-width:62ch}
+#none{padding:24px 0}
+#net{position:fixed;inset:0 0 auto;z-index:6;background:var(--m);color:var(--k);padding:8px 14px;font-weight:600;display:flex;gap:10px;align-items:center;justify-content:center}
+#toast{position:fixed;left:12px;right:12px;bottom:14px;z-index:5;max-width:560px;margin:auto;background:var(--c);color:var(--k);font-weight:600;padding:8px 8px 8px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:60px;border:2px solid var(--k)}
+#toast button{flex:none;min-height:44px;padding:0 12px;background:var(--k);color:var(--c)}
+dialog{width:min(520px,calc(100vw - 24px));border:2px solid var(--y);background:var(--p);color:var(--w);padding:18px}
+dialog::backdrop{background:#000c}dialog h2{color:var(--y);padding-top:0}
+#msg{white-space:pre-wrap;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all;background:var(--k);padding:12px;margin:12px 0}
+@media(min-width:720px){#tabs{gap:10px}#tabs button{font-size:17px}.nm{font-size:28px}.h{grid-template-columns:56px minmax(0,1fr) auto 14px;min-height:58px}h1{font-size:32px}#allgo{width:auto;padding:0 28px}.b{max-width:520px}}
+@media(max-height:520px){#find{display:none}}
+</style>
+</head>
+<body>
+<header><div class="in">
+  <a class="mono" id="back" href="../">Build hub</a><h1 id="top">Jobs open</h1>
+  <div id="tabs" role="group" aria-label="Show"><button class="cut" data-v="all">All</button><button class="cut" data-v="new">New</button><button class="cut" data-v="quick">Quick</button><button class="cut" data-v="saved" id="n-saved">Saved</button><button class="cut" data-v="active" id="n-active">Active</button></div>
+  <div id="find"><input id="q" type="search" placeholder="Search jobs" aria-label="Search jobs" autocomplete="off"><select id="kind" aria-label="Kind of job"></select></div>
+</div></header>
+<main id="main"><div class="in">
+  <section id="list">
+    <p class="sub" id="intro">Ideas for games, AI experiments and gadgets that could get built next. Tap one to read it. Save the ones you like, or share one you want built.</p>
+    <ul id="rows"><li class="sub">Loading the jobs</li></ul>
+    <p id="none" hidden>No jobs here. Clear the search or pick another tab.</p>
+    <p id="nahs" hidden><button class="lo" id="nahb" data-a="nahs"></button></p>
+  </section>
+  <section id="saved" hidden>
+    <p class="sub" id="l-sub"></p>
+    <ol id="order"></ol>
+    <button class="cut take" id="allgo" hidden></button>
+  </section>
+  <section id="active" hidden>
+    <h2>In progress</h2><ul id="now"></ul>
+    <h2>Finished</h2><ul id="done"></ul>
+    <p id="fine"></p><p style="padding:14px 0 40px"><a href="../">Open the build hub</a></p>
+  </section>
+</div></main>
+<p id="net" role="status" hidden></p>
+<div id="toast" role="status" hidden><span id="tt"></span><button id="ta"></button><button id="tx">Close</button></div>
+<dialog id="dlg" aria-labelledby="dh"><h2 id="dh">Copy this</h2><p>Press and hold the message to copy it, then paste it to a friend.</p><div id="msg"></div><button class="lo" id="shut">Close</button></dialog>
+<script>
+{
+const $=id=>document.getElementById(id);
+const h=(t,p,...k)=>{const e=document.createElement(t);for(const a in p||{}){const v=p[a];if(v==null||v===false)continue;if(a==='class')e.className=v;else if(a==='text')e.textContent=v;else e.setAttribute(a,v===true?'':v)}e.append(...k.filter(x=>x!=null&&x!==false));return e};
+/* groups, in the order they show: name */
+const G={smart:['Smarter enemies and worlds'],make:['Build games faster'],play:['New stuff to play'],train:['Train an AI and watch'],inside:['See how AI thinks'],own:['Run your own AI'],agents:['Prompts, plans and agents'],pc:['Helpers for PC and phone'],test:['Test and fix builds'],ship:['Show off and release'],school:['Security and school'],hw:['Real hardware']};
+const OLD={game:'make',ai:'train',skill:'agents',tool:'pc',hw:'hw'};
+const grp=i=>G[i.group]?i.group:OLD[i.kind]||'pc';
+const GRIP='<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="7" cy="4" r="1.8"/><circle cx="13" cy="4" r="1.8"/><circle cx="7" cy="10" r="1.8"/><circle cx="13" cy="10" r="1.8"/><circle cx="7" cy="16" r="1.8"/><circle cx="13" cy="16" r="1.8"/></svg>';
+let D={ideas:[],line:[],finished:[]}, by=new Map(), order=[], marks=new Map();
+let view='all', kind='', open='', ready=false, dragging=false;
+
+/* where an idea stands */
+const st=i=>i.state==='building'?'building':i.state==='set'||D.line.includes(i.id)?'line':'saved';
+const stText=i=>st(i)==='building'?'Being built now':i.state==='set'?i.when||'Set for later':'In line, spot '+(D.line.indexOf(i.id)+1);
+const free=id=>{const i=by.get(id);return i&&st(i)==='saved'};
+const kept=()=>[...marks].filter(([id,m])=>free(id)&&Number.isFinite(m.pos)).sort((a,b)=>a[1].pos-b[1].pos||(a[0]<b[0]?-1:1)).map(x=>x[0]);
+
+/* saving, in this browser */
+function put(id,m){ m?marks.set(id,m):marks.delete(id); try{localStorage.setItem(KEY,JSON.stringify(Object.fromEntries(marks)))}catch(e){net('This browser is blocking saves, so saved jobs only last while the page is open.')} paint(); }
+function net(t){ $('net').textContent=t; $('net').hidden=!t; }
+const now=()=>new Date().toISOString();
+const last=()=>{const r=kept();return r.length?marks.get(r[r.length-1]).pos+1024:1024};
+const name=id=>by.get(id).name;
+function keep(id){ const was=marks.get(id); put(id,{pos:last(),at:now()}); say(name(id)+' is saved.','Undo',()=>put(id,was)); }
+function nah(id){ const was=marks.get(id); put(id,{no:true,at:now()}); say(name(id)+' is hidden.','Undo',()=>put(id,was)); }
+function drop(id,t){ const was=marks.get(id); put(id,null); say(name(id)+t,'Undo',()=>put(id,was)); }
+function place(id,to){ // to = spot in the list without id
+  const r=kept().filter(x=>x!==id), m=marks.get(id); to=Math.max(0,Math.min(r.length,to));
+  const a=to?marks.get(r[to-1]).pos:null, b=to<r.length?marks.get(r[to]).pos:null;
+  const p=a==null?(b==null?1024:b-1024):b==null?a+1024:(a+b)/2;
+  if(a!=null&&b!=null&&!(b-a>1e-4)){ r.splice(to,0,id); r.forEach((x,k)=>put(x,{...marks.get(x),pos:(k+1)*1024,at:now()})); return; }
+  if(p!==m.pos)put(id,{...m,pos:p,at:now()}); else paint();
+}
+let tm; function say(t,label,fn,stay){ $('tt').textContent=t; $('ta').hidden=!label; $('ta').textContent=label||''; $('ta').onclick=()=>{$('toast').hidden=true;fn()}; $('tx').hidden=!stay; $('toast').hidden=false; clearTimeout(tm); if(!stay)tm=setTimeout(()=>$('toast').hidden=true,6000); }
+$('tx').onclick=()=>$('toast').hidden=true;
+
+/* sharing: the phone's own share sheet, or the clipboard */
+const link=id=>location.href.split('#')[0]+(id?'#'+id:'');
+const words=ids=>ids.length>1?'Build these: '+ids.map(id=>id+' '+name(id)).join(', ')+'. '+link():'Build this one: '+ids[0]+' '+name(ids[0])+'. '+link(ids[0]);
+function ask(ids){
+  const text=words(ids);
+  if(navigator.share&&matchMedia('(pointer:coarse)').matches)navigator.share({text}).catch(e=>{if(!e||e.name!=='AbortError')copy(text)});
+  else copy(text);
+}
+function copy(text){
+  let p; try{p=navigator.clipboard.writeText(text)}catch(e){p=Promise.reject(e)}
+  p.then(()=>say('Copied. Paste it to a friend.')).catch(()=>{$('msg').textContent=text;$('dlg').showModal()});
+}
+$('shut').onclick=()=>$('dlg').close();
+
+/* pieces */
+const SZ={small:'Quick',medium:'Medium',big:'Big'};
+const btn=(cls,a,id,t,lab,off,on)=>h('button',{class:cls,'data-a':a,'data-id':id,'aria-label':lab,'aria-pressed':on==null?null:String(on),disabled:off,text:t});
+const size=i=>SZ[i.size]?h('span',{class:'mono sz '+i.size,text:SZ[i.size]}):h('span');
+const facts=i=>!i.what?[]:[h('p',{text:i.what}),i.first&&h('p',{},h('b',{text:'First version: '}),i.first),h('p',{class:'meta',text:[G[grp(i)][0],i.on].filter(Boolean).join(', ')})];
+const act=i=>btn('cut take','ask',i.id,'Share this job','Share this job: '+i.name);
+function job(id){
+  const i=by.get(id), m=marks.get(id)||{}, on=open===id, sv=Number.isFinite(m.pos), s=st(i);
+  const tag=s!=='saved'?stText(i):m.no?'Hidden':sv?'Saved':'';
+  const li=h('li',{class:'j'+(on?' cut on':''),'data-row':id},h('button',{class:'h','data-a':'open','data-id':id,'aria-expanded':String(on)},h('span',{class:'mono no',text:id}),h('span',{class:'nm'},i.name,tag&&h('small',{text:tag})),size(i)));
+  if(on)li.append(h('div',{class:'more'},...facts(i).filter(Boolean),s==='saved'&&h('div',{class:'b'},act(i),btn('cut save',sv?'off':'keep',id,sv?'Saved':'Save it',(sv?'Take off saved: ':'Save for later: ')+i.name,!ready,sv)),s==='saved'&&(m.no?btn('lo','unnah',id,'Bring it back','Bring back '+i.name,!ready):btn('lo','no',id,'Hide this one','Hide '+i.name,!ready))));
+  return li;
+}
+let hid=false;
+function paintList(){
+  const q=$('q').value.trim().toLowerCase(), num=q.replace(/^(#|no\.? ?)/,''), no=id=>(marks.get(id)||{}).no===true;
+  let ids=order.filter(id=>q||free(id));
+  if(q)ids=ids.filter(id=>{const i=by.get(id);return /^\d+$/.test(num)?id===num:(id+' '+i.name+' '+i.what+' '+(i.first||'')).toLowerCase().includes(q)});
+  else{ if(view==='new')ids=ids.slice(0,30); if(view==='quick')ids=ids.filter(id=>by.get(id).size==='small') }
+  if(kind)ids=ids.filter(id=>grp(by.get(id))===kind);
+  const n=q?0:ids.filter(no).length; if(!q&&!hid)ids=ids.filter(id=>!no(id));
+  $('rows').replaceChildren(...ids.map(job)); $('none').hidden=ids.length>0;
+  $('nahs').hidden=!n; $('nahb').textContent=hid?'Hide them again':'Show '+n+' hidden';
+}
+function paintSaved(){
+  const r=kept();
+  $('l-sub').textContent=r.length?'Drag the dots to put them in order. This list stays in this browser.':'Nothing saved yet. Open a job and tap Save it.';
+  $('order').replaceChildren(...r.map(id=>{
+    const i=by.get(id), on=open===id, g=h('button',{class:'grip',tabindex:'-1','aria-label':'Drag '+i.name}); g.innerHTML=GRIP;
+    const li=h('li',{class:'k'+(on?' cut on':''),'data-id':id,'data-row':id},h('div',{class:'kr'},g,h('button',{class:'h','data-a':'open','data-id':id,'aria-expanded':String(on)},h('span',{class:'nm',text:i.name}),size(i))));
+    if(on)li.append(h('div',{class:'more'},...facts(i).filter(Boolean),h('div',{class:'b'},act(i),btn('cut save','off',id,'Remove','Take off saved: '+i.name,!ready)),h('div',{class:'mv'},...[['Top','top'],['Up','up'],['Down','down'],['Bottom','end']].map(([t,a])=>btn(null,a,id,t,t+': '+i.name,!ready)))));
+    return li}));
+  $('allgo').hidden=r.length<2; $('allgo').textContent='Share '+(r.length>10?'my top 10':'all '+r.length);
+}
+function paintActive(){
+  const a=D.ideas.filter(i=>st(i)==='building'), b=D.ideas.filter(i=>st(i)==='line').sort((x,y)=>D.line.indexOf(x.id)-D.line.indexOf(y.id));
+  $('now').replaceChildren(...(a.length+b.length?[...a,...b].map(i=>h('li',{class:'a'},h('span',{class:'mono',text:stText(i)}),h('div',{class:'nm',text:i.name}),h('p',{text:i.what}))):[h('li',{text:'Nothing right now.'})]));
+}
+function paint(){
+  if(dragging)return;
+  const f=document.activeElement, key=f&&f.dataset&&f.dataset.a?[f.dataset.a,f.dataset.id]:null, list=view!=='saved'&&view!=='active';
+  $('list').hidden=!list; $('saved').hidden=view!=='saved'; $('active').hidden=view!=='active'; $('find').hidden=!list;
+  for(const b of $('tabs').children)b.setAttribute('aria-pressed',b.dataset.v===view);
+  if(!D.ideas.length)return;
+  const k=kept().length, all=order.filter(free).length;
+  $('top').textContent='Jobs open: '+all; $('n-saved').textContent='Saved'+(k?' '+k:''); $('n-active').textContent='Active'+(D.ideas.length-all?' '+(D.ideas.length-all):'');
+  if(list)paintList(); else if(view==='saved')paintSaved(); else paintActive();
+  if(key&&!f.isConnected){const n=[...document.querySelectorAll('main [data-a="'+key[0]+'"]')].find(x=>x.dataset.id===key[1]);if(n)n.focus({preventScroll:true})}
+}
+function toggle(id){ // open one, close the other, and keep the tapped row where the finger is
+  const at=()=>{const e=[...document.querySelectorAll('main [data-row]')].find(x=>x.dataset.row===id);return e?e.getBoundingClientRect().top:0};
+  const y=at(); open=open===id?'':id; paint(); $('main').scrollTop+=at()-y;
+}
+function setup(){ // newest first
+  const n=i=>/^\d+$/.test(i.id)?+i.id:0; order=[...D.ideas].sort((a,b)=>n(b)-n(a)).map(i=>i.id);
+  $('kind').replaceChildren(h('option',{value:'',text:'Any kind'}),...Object.keys(G).filter(g=>D.ideas.some(i=>grp(i)===g)).map(g=>h('option',{value:g,text:G[g][0]})));
+  $('kind').value=kind; if($('kind').value!==kind){kind='';$('kind').value=''}
+  $('done').replaceChildren(...D.finished.map(f=>h('li',{text:f.name})));
+  $('fine').textContent='Last updated '+D.checked+'. Sizes and first versions are guesses.';
+}
+
+/* dragging in Saved: the held row follows the finger, its neighbors step over it */
+$('order').addEventListener('pointerdown',e=>{
+  const g=e.target.closest('.grip'); if(!g||!ready||dragging||e.button)return; e.preventDefault();
+  let li=g.closest('.k'); const id=li.dataset.id, M=$('main'), ol=$('order');
+  if(open){open='';paint();li=[...ol.children].find(x=>x.dataset.id===id)}
+  let y=e.clientY, base=y+M.scrollTop, raf=0;
+  dragging=true; li.classList.add('drag'); try{li.querySelector('.grip').setPointerCapture(e.pointerId)}catch(_){}
+  const move=()=>{li.style.transform='translateY('+(y+M.scrollTop-base)+'px)'};
+  const hop=(sib,before)=>{const t=li.offsetTop;ol.insertBefore(sib,before);base+=li.offsetTop-t;move()};
+  const step=()=>{
+    move(); const c=li.getBoundingClientRect(), mid=c.top+c.height/2, pv=li.previousElementSibling, nx=li.nextElementSibling;
+    if(pv){const q=pv.getBoundingClientRect();if(mid<q.top+q.height/2){hop(pv,li.nextElementSibling);return}}
+    if(nx){const q=nx.getBoundingClientRect();if(mid>q.top+q.height/2)hop(nx,li)}
+  };
+  const loop=()=>{const b=M.getBoundingClientRect(),t=b.top+60,w=b.bottom-60;if(y<t)M.scrollTop-=Math.min(14,(t-y)/5);else if(y>w)M.scrollTop+=Math.min(14,(y-w)/5);step();raf=requestAnimationFrame(loop)};
+  const mv=v=>{if(v.pointerId===e.pointerId)y=v.clientY};
+  const end=v=>{
+    if(v.pointerId!==e.pointerId)return; if(v.type==='pointerup'){y=v.clientY;step()} cancelAnimationFrame(raf);
+    removeEventListener('pointermove',mv); removeEventListener('pointerup',end); removeEventListener('pointercancel',end);
+    const to=[...ol.children].indexOf(li); li.classList.remove('drag'); li.style.transform=''; dragging=false;
+    if(v.type==='pointerup'&&kept().includes(id))place(id,to); else paint();
+  };
+  addEventListener('pointermove',mv); addEventListener('pointerup',end); addEventListener('pointercancel',end);
+  raf=requestAnimationFrame(loop);
+});
+
+const VIEWS=['all','new','quick','saved','active'];
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b||b.disabled)return; const {a,id,v}=b.dataset;
+  if(v){view=v;open='';paint();$('main').scrollTop=0}
+  else if(a==='open')toggle(id);
+  else if(a==='ask')ask([id]);
+  else if(a==='keep')keep(id); else if(a==='no')nah(id);
+  else if(a==='off')drop(id,' is off your saved jobs.'); else if(a==='unnah')drop(id,' is back on the board.');
+  else if(a==='nahs'){hid=!hid;paint()}
+  else if(a==='top'||a==='up'||a==='down'||a==='end'){const r=kept(),x=r.indexOf(id);place(id,{top:0,up:x-1,down:x+1,end:r.length}[a])}
+});
+$('allgo').onclick=()=>ask(kept().slice(0,10));
+$('q').oninput=()=>{open='';paint();$('main').scrollTop=0}; $('kind').onchange=()=>{kind=$('kind').value;open='';paint();$('main').scrollTop=0};
+
+/* start */
+const KEY='idea-board-marks';
+function load(){ // saved and hidden jobs live in this browser only
+  try{const v=JSON.parse(localStorage.getItem(KEY)||'{}');marks=new Map(Object.entries(v).filter(([,m])=>m&&(Number.isFinite(m.pos)||m.no===true)))}catch(e){}
+  ready=true;
+}
+addEventListener('storage',e=>{if(e.key===KEY){load();paint()}});
+function fromLink(){ // #47 opens job 47
+  let id='';try{id=decodeURIComponent(location.hash.slice(1))}catch(e){} if(!by.has(id))return;
+  view='all';kind='';$('kind').value='';$('q').value=free(id)?'':id;open=id;if((marks.get(id)||{}).no)hid=true;paint();
+  const e=[...document.querySelectorAll('main [data-row]')].find(x=>x.dataset.row===id);if(e)$('main').scrollTop+=e.getBoundingClientRect().top-$('main').getBoundingClientRect().top-8;
+}
+addEventListener('hashchange',fromLink);
+async function start(){
+  try{const r=await fetch('ideas.json');if(!r.ok)throw 0;D={line:[],finished:[],...await r.json()}}
+  catch(e){$('rows').replaceChildren(h('li',{class:'sub',text:'The jobs didn’t load. Check your connection and reload the page.'}));return}
+  by=new Map(D.ideas.map(i=>[i.id,i])); load(); setup(); paint(); fromLink();
+}
+start();
+}
+</script>
+</body>
+</html>

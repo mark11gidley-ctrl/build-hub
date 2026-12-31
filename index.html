@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Build hub</title>
+<meta name="description" content="Games, apps and tools you can open in your browser or download. Free, no account.">
+<meta property="og:title" content="Build hub"><meta property="og:description" content="Games, apps and tools you can open in your browser or download. Free, no account."><meta property="og:type" content="website"><meta property="og:url" content="https://mark11gidley-ctrl.github.io/build-hub/"><meta property="og:image" content="https://mark11gidley-ctrl.github.io/build-hub/img/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:#f3f2ee;--card:#fff;--ink:#17151c;--dim:#5b5766;--line:#dcd9d0;--hot:#ffe21f;--red:#c21444;--btn:#17151c;--btnink:#fff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#17151c;--card:#221f2a;--ink:#f4f2ec;--dim:#b3adbf;--line:#393444;--red:#ff7d9b;--btn:#ffe21f;--btnink:#17151c}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#17151c;--card:#221f2a;--ink:#f4f2ec;--dim:#b3adbf;--line:#393444;--red:#ff7d9b;--btn:#ffe21f;--btnink:#17151c}
+:root[data-theme=light]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;margin:0;line-height:1.05}
+.in{max-width:1180px;margin:0 auto;padding-inline:16px}
+header{background:var(--hot);color:#17151c}
+header .in{padding-block:18px 14px}
+h1{font-size:46px}
+header p{margin:4px 0 0;font-weight:500}
+#hero{background:#0f0d16}
+#hero a{position:relative;display:block;max-width:1180px;margin:0 auto;color:#fff;text-decoration:none}
+#hero img{display:block;width:100%;height:min(56vw,400px);object-fit:cover;object-position:50% 45%}
+#hero .cap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px}
+#hero h2{font-size:30px}
+#hero .cap div span{font-size:15px;color:#d9d4e6}
+.go{flex:none;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px;border-radius:8px;font-weight:600;font-size:17px;text-decoration:none;border:0;background:var(--btn);color:var(--btnink)}
+#hero .go{background:var(--hot);color:#17151c}
+.bar{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar .in{padding-block:10px;display:grid;gap:10px}
+#q{width:100%;min-height:46px;font:500 16px Barlow,sans-serif;padding:0 14px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+#q::placeholder{color:var(--dim);opacity:1}
+.chips{display:flex;gap:8px;overflow-x:auto;margin-inline:-16px;padding-inline:16px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 15px Barlow,sans-serif;cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--hot);border-color:var(--hot);color:#17151c}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.list{display:flex;flex-direction:column;gap:12px;padding-block:14px}
+.b{background:var(--card);border-radius:12px;padding:14px}
+.top{display:flex;gap:14px}.top>:last-child{flex:1}
+.pic{flex:none;width:104px;height:78px;border-radius:8px;object-fit:cover;background:#17151c;display:grid;place-items:center;color:#17151c;font:700 36px "Barlow Condensed",sans-serif}
+img.icon{object-fit:contain}
+.pic.game{background:#ffb3c4}.pic.app{background:#a9dcf2}.pic.learn{background:#c4e3a4}.pic.site{background:#d9c8f5}
+.b h3{font-size:25px;overflow-wrap:anywhere}
+.v{margin:3px 0 0;font-size:15px;color:var(--dim)}.v b{color:var(--ink);font-weight:600}
+.v em{font-style:normal;font-weight:600;color:var(--red)}
+.b>p{margin:10px 0 0}
+.b>p.n{font-size:15px;color:var(--dim);margin-top:4px}
+.act{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.dl{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:4px 14px;border-radius:8px;border:1.5px solid var(--ink);background:none;color:var(--ink);font:600 15px/1.2 Barlow,sans-serif;text-decoration:none;text-align:start;cursor:pointer}
+.dl i{font-style:normal;font-weight:500;color:var(--dim);white-space:nowrap}
+.more summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center;text-decoration:underline;text-underline-offset:3px}
+.more{flex-basis:100%}.more div{display:flex;flex-wrap:wrap;gap:8px}
+main section{border-top:6px solid var(--line);margin-top:14px}
+main section h2{font-size:32px;padding-top:20px}
+main section>p{margin:6px 0 0;color:var(--dim);max-width:68ch}
+#none{padding:28px 0}
+footer{padding-block:18px 40px;color:var(--dim);font-size:15px}footer p{margin:0 0 8px;max-width:68ch}
+@media(min-width:760px){.list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}h1{font-size:52px}.bar .in{grid-template-columns:minmax(200px,300px) minmax(0,1fr)}.chips{margin:0;padding:0}.b .pic{width:152px;height:108px}}
+</style>
+</head>
+<body>
+<header><div class="in"><h1>Build hub</h1><p id="sum">Games, apps and tools. Free, no account.</p></div></header>
+<section id="hero" hidden></section>
+<div class="bar"><div class="in">
+  <input id="q" type="search" placeholder="Search the builds" aria-label="Search the builds" autocomplete="off">
+  <div class="chips" id="chips" role="group" aria-label="Filter"></div>
+</div></div>
+<main class="in">
+  <div class="list" id="g-live"></div>
+  <p id="none" hidden>Nothing matches that. Try another word or tap All.</p>
+  <section hidden><h2>Downloads and code</h2><div class="list" id="g-get"></div></section>
+  <section hidden><h2>Skills for Claude</h2><p>Each one is a text file that teaches Claude a job. Add it to your own Claude as a skill, or paste it into a chat.</p><div class="list" id="g-skills"></div></section>
+  <section hidden><h2>Older builds</h2><div class="list" id="g-old"></div></section>
+</main>
+<footer class="in">
+  <p>Android files come inside a zip. Save it, open it in your Files app, tap Extract, then tap the APK. Your phone asks before it installs an app from outside the Play Store.</p>
+  <p id="stamp"></p>
+</footer>
+<script>
+{
+const $=i=>document.getElementById(i);
+const el=(t,p={},...k)=>{const e=document.createElement(t);for(const[a,v]of Object.entries(p))a in e?e[a]=v:e.setAttribute(a,v);e.append(...k.filter(x=>x!=null));return e};
+const F=[['all','All'],['games','Games'],['apps','Apps and tools'],['learning','Learning'],['android','Android app'],['windows','Windows'],['skills','Claude skills']];
+const KIND={games:'game',apps:'app',learning:'learn'},OS={android:'Android',windows:'Windows'};
+const day=s=>new Date(s+'T12:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+const mb=n=>n<.1?Math.max(1,Math.round(n*1000))+' KB':(n<10?n.toFixed(1):Math.round(n))+' MB';
+const safe=u=>/^https:\/\/|^[a-z0-9-]+\/(index\.html)?$/.test(u)?u:null;
+let data=null,filter='all';
+
+function getBtn(g){
+  const label=g.label||g.os,size=g.mb?el('i',{},mb(g.mb)):null;
+  if(g.file)return el('a',{className:'dl',href:g.file,download:'','data-save':'1'},g.label?'Get the '+label[0].toLowerCase()+label.slice(1):'Get the '+label+' app',size);
+  const h=safe(g.url);return h&&el('a',{className:'dl',href:h,target:'_blank',rel:'noopener'},label,size);
+}
+function card(b){
+  const pic=b.img?el('img',{className:'pic'+(/png$/.test(b.img)?' icon':''),src:'img/'+b.img,alt:'',loading:'lazy',width:104,height:78})
+    :el('div',{className:'pic '+b.kind,'aria-hidden':'true'},b.name.replace(/\(.*/,'').split(/[\s-]+/).filter(w=>!/^the$/i.test(w)).map(w=>w[0]).join('').slice(0,2).toUpperCase());
+  const v=el('p',{className:'v'},b.state?el('em',{},b.state+'. '):null,b.ver?el('b',{},/^\d/.test(b.ver)?'Version '+b.ver:b.ver):null,b.ver?el('br'):null,'Updated '+day(b.date));
+  const act=el('div',{className:'act'}),h=b.open&&safe(b.open);
+  if(h)act.append(el('a',{className:'go',href:h,target:'_blank',rel:'noopener','aria-label':(b.openLabel||(b.kind==='game'?'Play':'Open'))+' '+b.name},b.openLabel||(b.kind==='game'?'Play':'Open')));
+  const g=(b.get||[]).map(getBtn).filter(Boolean);
+  if(g.length>3)act.append(el('details',{className:'more'},el('summary',{},g.length+' downloads'),el('div',{},...g)));else act.append(...g);
+  const top=el('div',{className:'top'},pic,el('div',{},el('h3',{},b.name),v));
+  return el('article',{className:'b',id:'b-'+b.id},top,el('p',{},b.what),b.note?el('p',{className:'n'},b.note):null,act.childNodes.length?act:null);
+}
+function hit(b){
+  const q=$('q').value.trim().toLowerCase();
+  if(filter==='skills'&&b.group!=='skills')return false;
+  if(KIND[filter]&&b.kind!==KIND[filter])return false;
+  if(OS[filter]&&!(b.get||[]).some(g=>g.os===OS[filter]))return false;
+  return!q||q.split(/\s+/).every(w=>[b.name,b.what,b.note,b.ver,b.state,...(b.get||[]).map(g=>g.os+' '+(g.label||''))].join(' ').toLowerCase().includes(w));
+}
+const cards=new Map();
+function draw(){
+  if(!data)return;
+  const n={live:0,get:0,skills:0,old:0};let all=0;
+  for(const b of data.builds){const ok=hit(b);cards.get(b.id).hidden=!ok;if(ok){n[b.group]++;all++}}
+  for(const g in n){const s=$('g-'+g);(g==='live'?s:s.parentNode).hidden=!n[g]}
+  $('none').hidden=!!all;
+  $('hero').hidden=filter!=='all'||!!$('q').value.trim()||!$('hero').childNodes.length;
+  for(const c of $('chips').children)c.setAttribute('aria-pressed',c.dataset.f===filter);
+}
+function setFilter(f){filter=F.some(x=>x[0]===f)?f:'all';draw()}
+for(const[f,t]of F){const b=el('button',{type:'button'},t);b.dataset.f=f;b.setAttribute('aria-pressed',f==='all');b.onclick=()=>{setFilter(f);try{history.replaceState(null,'','#'+f)}catch{}};$('chips').append(b)}
+$('q').addEventListener('input',draw);
+addEventListener('hashchange',()=>setFilter(location.hash.slice(1)));
+
+async function start(){
+  try{const r=await fetch('builds.json');if(!r.ok)throw 0;data=await r.json()}
+  catch{$('sum').textContent='The list didn\'t load. Check your connection and reload the page.';return}
+  for(const b of data.builds){const c=card(b);cards.set(b.id,c);$('g-'+b.group).append(c)}
+  const live=data.builds.filter(b=>b.inBrowser).length;
+  $('sum').textContent=`${live} of these ${data.builds.length} builds open right in your browser. Free, no account.`;
+  $('stamp').textContent=`List last checked ${day(data.checked)}.`;
+  const h=data.builds.find(b=>b.id===data.hero?.id);
+  if(h&&safe(h.open))$('hero').append(el('a',{href:h.open,target:'_blank',rel:'noopener'},el('img',{src:'img/'+data.hero.img,alt:h.name+' in play'}),el('div',{className:'cap'},el('div',{},el('h2',{},h.name),el('span',{},'Newest game, '+day(h.date))),el('span',{className:'go'},'Play'))));
+  setFilter(location.hash.slice(1)||'all');
+}
+start();
+}
+</script>
+</body>
+</html>
