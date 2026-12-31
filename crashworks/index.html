@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Crashworks</title>
+<meta name="description" content="A realistic car crash simulator for PC. Drive a sedan on a proving ground, run wall, offset, pole, rollover and car-to-car crash tests, and watch the body crumple, parts tear off and glass break. Build engines, change tire pressure and suspension, adjust airbags, and read a jointed crash test dummy's sensors. 3D soft-body driving game, similar in kind to other soft-body crash simulators.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@500;700&family=Saira:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#14171a;--pn:rgba(20,23,26,.90);--ln:rgba(236,234,228,.13);--ink:#eceae4;--dim:#a5a8a6;--red:#e03c2e;--yel:#e3b524;--grn:#4db568;--org:#e8792a}
+*{box-sizing:border-box;min-width:0}html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:14px/1.45 Saira,system-ui,sans-serif;user-select:none}
+canvas#v{position:fixed;inset:0;width:100%;height:100%;display:block;outline:none}
+h1,h2,h3,.t,button,.big{font-family:"Saira Condensed","Arial Narrow",sans-serif}
+button{font-weight:700;font-size:16px;color:var(--ink);background:transparent;border:0;cursor:pointer;padding:0 12px;min-height:36px}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--yel);outline-offset:1px}
+#top{position:fixed;left:0;right:0;top:0;height:46px;display:flex;align-items:stretch;background:var(--pn);border-bottom:1px solid var(--ln)}
+#top h1{font-size:22px;margin:0;padding:0 18px 0 14px;display:flex;align-items:center;gap:9px;font-weight:700}#top h1 i{width:22px;height:22px;border-radius:50%;background:conic-gradient(var(--ink) 0 25%,var(--bg) 0 50%,var(--ink) 0 75%,var(--bg) 0);box-shadow:0 0 0 2px var(--ink)}
+#tabs{display:flex}#tabs button{height:46px;border-bottom:3px solid transparent;color:var(--dim)}#tabs button:hover{color:var(--ink)}#tabs button[aria-pressed=true]{color:var(--ink);border-color:var(--red)}
+#top .r{margin-left:auto;display:flex;align-items:center;gap:4px;padding-right:8px;color:var(--dim);font-variant-numeric:tabular-nums}
+#panel{position:fixed;left:0;top:46px;bottom:0;width:344px;max-width:86vw;background:var(--pn);border-right:1px solid var(--ln);overflow-y:auto;padding:14px 16px 90px}#panel[hidden]{display:none}
+#panel h2{font-size:24px;margin:0 0 2px;line-height:1.1}#panel h3{font-size:17px;margin:18px 0 6px;color:var(--ink)}#panel p{margin:4px 0 10px;color:var(--dim)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;align-items:baseline;margin:9px 0 0}.row output{font-variant-numeric:tabular-nums;font-weight:600}.row input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--red);height:22px;margin:0}
+.seg{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}.seg button{background:rgba(236,234,228,.08);border-radius:4px;font-size:15px}.seg button[aria-pressed=true]{background:var(--ink);color:#15181b}
+.go{display:block;width:100%;background:var(--red);border-radius:4px;font-size:19px;min-height:46px;margin:14px 0 4px}.go:hover{background:#ee4a3b}.sec{background:rgba(236,234,228,.10);border-radius:4px;width:100%;margin-top:8px}.sec:hover{background:rgba(236,234,228,.18)}
+.cars{display:grid;grid-template-columns:1fr 1fr}.cars button{text-align:left;display:flex;justify-content:space-between;align-items:center;gap:6px}.cars small{font-size:12.5px;opacity:.7}
+.tests{display:grid;grid-template-columns:1fr 1fr;gap:6px}.tests button{background:rgba(236,234,228,.08);border-radius:4px;text-align:left;padding:8px 10px;line-height:1.1;min-height:64px;display:flex;flex-direction:column;justify-content:space-between;font-size:16px}.tests button svg{width:100%;height:26px;margin-bottom:4px}.tests button[aria-pressed=true]{background:var(--ink);color:#15181b}
+.sw{display:flex;gap:8px;flex-wrap:wrap}.sw button{width:32px;min-height:32px;border-radius:50%;padding:0;box-shadow:inset 0 0 0 2px rgba(255,255,255,.25)}.sw button[aria-pressed=true]{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}
+#gauge{position:fixed;right:14px;bottom:12px;width:250px;height:250px;pointer-events:none}
+#tires{position:fixed;right:270px;bottom:20px;width:120px;pointer-events:none;font-size:12.5px;font-variant-numeric:tabular-nums}#tires div{display:grid;grid-template-columns:1fr 1fr;gap:6px}#tires span{display:block;text-align:center;border-radius:4px;padding:5px 2px;background:var(--pn);border-bottom:4px solid var(--grn);line-height:1.2}
+#log{position:fixed;right:14px;top:58px;width:292px;display:flex;flex-direction:column;gap:4px;align-items:flex-end;pointer-events:none}#log div{background:var(--pn);border-left:4px solid var(--red);padding:4px 10px;border-radius:2px;max-width:100%}#log div b{font-variant-numeric:tabular-nums;color:var(--dim);font-weight:500;margin-right:6px}
+#time{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;display:flex;align-items:center;gap:2px;background:var(--pn);border:1px solid var(--ln);border-radius:6px;padding:3px 6px}#time button{padding:0 10px}#time button[aria-pressed=true]{background:var(--ink);color:#15181b;border-radius:4px}#time input{width:220px;accent-color:var(--yel)}#time .sep{width:1px;height:22px;background:var(--ln);margin:0 6px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;margin:6px 0}td,th{padding:5px 4px;text-align:right;border-bottom:1px solid var(--ln);font-weight:500}td:first-child,th:first-child{text-align:left}th{color:var(--dim);font-weight:500;font-size:13px}td i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px}
+svg text{font:12.5px Saira,sans-serif;fill:var(--dim)}.note{font-size:13px;color:var(--dim)}.note a{color:var(--ink)}
+#load{position:fixed;inset:0;display:grid;place-content:center;gap:12px;background:var(--bg);text-align:center;z-index:9}#load .big{font-size:44px;font-weight:700;line-height:1}#load progress{width:300px;accent-color:var(--red)}
+#keys{position:fixed;left:50%;top:58px;transform:translateX(-50%);background:var(--pn);padding:8px 16px;border-radius:4px;color:var(--dim);text-align:center;transition:opacity .6s}#keys b{color:var(--ink);font-weight:600}
+kbd{font:600 13px Saira,sans-serif;background:rgba(236,234,228,.14);border-radius:3px;padding:1px 6px;color:var(--ink)}
+#time button{white-space:nowrap}#brec::before{content:'';display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--red);margin-right:7px}#time #brec[aria-pressed=true]{background:var(--red);color:#fff}#brec[aria-pressed=true]::before{background:#fff}
+#rec{position:fixed;right:14px;top:58px;width:400px;max-width:calc(100vw - 28px);max-height:calc(100vh - 72px);overflow-y:auto;background:var(--bg);border:1px solid var(--ln);border-radius:6px;padding:14px 16px;z-index:6}#rec[hidden]{display:none}#rec h2{font-size:24px;margin:0 0 8px;line-height:1.1}#rec canvas,#rec video{display:block;width:100%;height:auto;border-radius:4px;margin-bottom:10px}#rec label{color:var(--dim)}#rec textarea{display:block;width:100%;margin:6px 0 0;background:rgba(236,234,228,.08);color:var(--ink);border:1px solid var(--ln);border-radius:4px;padding:8px;font:inherit;resize:vertical;user-select:text}#rec textarea:focus-visible{outline:2px solid var(--yel)}#rec .st{min-height:20px;margin:8px 0 0;color:var(--dim)}#rec button:disabled{opacity:.5}#rec [hidden]{display:none}
+body.clean #top,body.clean #panel,body.clean #log,body.clean #gauge,body.clean #tires,body.clean #keys{display:none}
+@media(max-width:1200px){#tires{bottom:78px}}
+@media(max-width:900px){#tires{display:none}#gauge{width:180px;height:180px;bottom:60px}#time input{width:110px}#tabs button{padding:0 8px;font-size:15px}#top h1 span{display:none}}
+</style></head><body>
+<canvas id="v" tabindex="0" aria-label="Crash test proving ground"></canvas>
+<div id="top"><h1><i></i><span>Crashworks</span></h1><div id="tabs" role="toolbar" aria-label="Sections"></div><div class="r"><span id="fps"></span><button id="mute" title="Sound on or off (N)">Sound on</button><button id="hide" title="Hide everything (H)">Hide</button></div></div>
+<div id="panel" hidden></div><div id="log" aria-live="polite"></div><div id="keys"></div>
+<div id="tires"><div></div></div><canvas id="gauge" width="500" height="500"></canvas>
+<div id="time"><button id="pause" title="Pause (P)">Pause</button><span class="sep"></span><button data-ts="1">1×</button><button data-ts=".25">¼</button><button data-ts=".1">1/10</button><button data-ts=".03">1/33</button><span class="sep"></span><button id="rep" title="Replay (V)">Replay</button><input id="scrub" type="range" min="0" max="1000" value="1000" aria-label="Replay position" hidden><span class="sep"></span><button id="brec" title="Film a clip (B)">Record</button><button id="bshow" title="Take a picture (K)">Picture</button></div>
+<div id="load"><div class="big">Crashworks</div><div id="lt">Building the car, 600 weights and 5,000 links</div><progress></progress></div>
+<script src="car.js"></script><script src="site.js"></script><script src="places.js"></script><script src="engine.js"></script><script type="module" src="main.js"></script>
+</body></html>

@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>KAGEBURST</title>
+<meta name="description" content="KAGEBURST, a 3D anime arena fighting game with eight original fighters, six arenas, bots, air combos and cinematic ultimates. Keyboard, gamepad and touch.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#15101f;color:#f7f1e3;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#wrap{position:fixed;left:0;top:0;transform-origin:0 0;overflow:hidden}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
+#load,#msg{position:fixed;inset:0;display:grid;place-content:center;gap:18px;text-align:center;font:italic 700 clamp(28px,7vw,64px)/1 "Arial Narrow",Arial,sans-serif;letter-spacing:.02em;background:#15101f}
+#load div{width:min(60vw,420px);height:8px;background:#3a2f4a;transform:skewX(-16deg);margin:auto}
+#bar{display:block;height:100%;width:8%;background:#ff3a2f;transition:width .25s}
+#msg{display:none;font:600 18px/1.5 Arial,sans-serif;padding:24px;letter-spacing:0;z-index:3}
+@media (prefers-reduced-motion:reduce){#bar{transition:none}}
+</style>
+</head>
+<body>
+<div id="wrap"><canvas id="view" aria-hidden="true"></canvas><canvas id="hud" tabindex="0" role="application" aria-label="KAGEBURST, a 3D fighting game"></canvas></div>
+<div id="load">KAGEBURST<div><span id="bar"></span></div></div>
+<div id="msg" role="alert"></div>
+<script type="module" src="main.js"></script>
+</body>
+</html>

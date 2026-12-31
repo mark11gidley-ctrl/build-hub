@@ -1,0 +1,37 @@
+// The camera side of the picture: soft shade in corners, glare off bright metal, motion blur, film response and grain.
+import * as T from './three.module.min.js';
+const VS='varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}';
+export class Post{
+ constructor(rend,q){this.r=rend;this.q=q;this.cam=new T.OrthographicCamera(-1,1,1,-1,0,1);this.sc=new T.Scene();this.quad=new T.Mesh(new T.PlaneGeometry(2,2));this.quad.frustumCulled=false;this.sc.add(this.quad);const M=(f,u)=>new T.ShaderMaterial({vertexShader:VS,fragmentShader:f,uniforms:u,depthTest:false,depthWrite:false});
+  const U=k=>({value:k});const DZ='uniform sampler2D tD;uniform mat4 iP;vec3 vp(vec2 c){float d=texture2D(tD,c).x;vec4 p=iP*vec4(vec3(c,d)*2.-1.,1.);return p.xyz/p.w;}';
+  // ambient shade: how much of the half-sphere over each point is blocked by what is near it
+  this.mAO=M(`varying vec2 v;uniform vec2 px;uniform float sc;${DZ.replace('vec3 vp(vec2 c){','vec3 vp(vec2 c){c=(floor(c/px)+.5)*px;/* read each depth at its own pixel, or flat surfaces come out striped */')}
+   void main(){vec2 v0=(floor(v/px+.25)+.5)*px;float d0=texture2D(tD,v0).x;if(d0>.99999){gl_FragColor=vec4(1);return;}vec3 p=vp(v0);
+    vec3 r=vp(v0+vec2(px.x,0.))-p,l=p-vp(v0-vec2(px.x,0.)),u=vp(v0+vec2(0.,px.y))-p,b=p-vp(v0-vec2(0.,px.y));vec3 n=normalize(cross(abs(r.z)<abs(l.z)?r:l,abs(u.z)<abs(b.z)?u:b));
+    float R=.55,s0=sc*R/-p.z;s0=min(s0,.16);float ig=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));float oc=0.,w=0.;
+    for(int i=0;i<14;i++){float t=(float(i)+ig)/14.,a=6.2831853*(t*4.+ig);vec2 o=vec2(cos(a),sin(a))*s0*t*vec2(px.x/px.y,1.);vec3 q=vp(v0+o)-p;float d=length(q);float c=dot(n,q)/(d+1e-4);oc+=max(0.,c-.12)*smoothstep(R*1.6,R*.2,d);w+=1.;}
+    float a=1.-1.9*oc/w;gl_FragColor=vec4(clamp(mix(a,1.,smoothstep(45.,90.,-p.z)),0.,1.),-p.z/200.,0.,1.);}`,{tD:U(null),iP:U(new T.Matrix4()),px:U(new T.Vector2()),sc:U(1)});
+  this.mBl=M(`varying vec2 v;uniform sampler2D t;uniform vec2 d;void main(){vec4 c=texture2D(t,v);float s=c.x*1.5,w=1.5;for(int i=1;i<4;i++){for(int k=-1;k<2;k+=2){vec4 q=texture2D(t,v+d*float(i*k));float g=exp(-abs(q.y-c.y)*200./(.05+c.y*8.))*(1.-float(i)*.2);s+=q.x*g;w+=g;}}gl_FragColor=vec4(s/w,c.y,0.,1.);}`,{t:U(null),d:U(new T.Vector2())});
+  this.mDn=M(`varying vec2 v;uniform sampler2D t;uniform vec2 px;uniform float th;void main(){vec3 s=vec3(0);for(int j=0;j<2;j++)for(int i=0;i<2;i++){vec3 c=min(texture2D(t,v+(vec2(i,j)*2.-1.)*px).rgb,vec3(24.));if(th>0.){float l=max(c.r,max(c.g,c.b));c*=smoothstep(th,th*2.2,l);c/=1.+l*.04;}s+=c;}gl_FragColor=vec4(s*.25,1.);}`,{t:U(null),px:U(new T.Vector2()),th:U(0)});
+  this.mUp=M(`varying vec2 v;uniform sampler2D t,b;uniform vec2 px;void main(){vec3 s=texture2D(b,v).rgb*4.;s+=(texture2D(b,v+vec2(px.x,0.)).rgb+texture2D(b,v-vec2(px.x,0.)).rgb+texture2D(b,v+vec2(0.,px.y)).rgb+texture2D(b,v-vec2(0.,px.y)).rgb)*2.;s+=texture2D(b,v+px).rgb+texture2D(b,v-px).rgb+texture2D(b,v+px*vec2(1.,-1.)).rgb+texture2D(b,v-px*vec2(1.,-1.)).rgb;gl_FragColor=vec4(texture2D(t,v).rgb+s/16.,1.);}`,{t:U(null),b:U(null),px:U(new T.Vector2())});
+  // last step: blur along each point's path since the last frame, then film
+  this.mF=M(`varying vec2 v;uniform sampler2D t,ao,bl;uniform mat4 iV,pVP;uniform vec3 cD[2];uniform vec3 cP[2];uniform float mb,ex,tm,asp;${DZ}
+   vec3 film(vec3 c){c*=ex;const mat3 A=mat3(.59719,.07600,.02840,.35458,.90834,.13383,.04823,.01566,.83777),B=mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602);c=A*(c/.6);c=(c*(c+.0245786)-.000090537)/(c*(.983729*c+.4329510)+.238081);return clamp(B*c,0.,1.);}
+   float hs(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+   void main(){vec3 c;if(mb>0.){vec3 p=vp(v);vec4 w=iV*vec4(p,1.);for(int i=0;i<2;i++){vec3 q=abs(w.xyz-cP[i]);if(q.x<3.4&&q.z<3.4&&q.y<2.6&&w.y>.03){w.xyz-=cD[i];break;}}vec4 o=pVP*w;vec2 u=(v-(o.xy/o.w*.5+.5))*mb;float l=length(u);if(l>.045)u*=.045/l;if(o.w<=0.)u=vec2(0);float j=hs(gl_FragCoord.xy+tm)-.5;c=vec3(0);float W=0.;for(int i=0;i<9;i++){vec2 q=v+u*((float(i)+j)/8.-.5);c+=texture2D(t,q).rgb*mix(1.,texture2D(ao,q).x,.9);W+=1.;}c/=W;}else c=texture2D(t,v).rgb*mix(1.,texture2D(ao,v).x,.9);
+    c+=texture2D(bl,v).rgb*.045;vec2 d=(v-.5)*vec2(asp,1.);c*=1.-.30*smoothstep(.35,1.25,length(d));c=film(c);c=mix(vec3(dot(c,vec3(.2126,.7152,.0722))),c,1.04);
+    c=mix(c*12.92,1.055*pow(max(c,1e-5),vec3(1./2.4))-.055,step(.0031308,c));c+=(hs(gl_FragCoord.xy+fract(tm*7.13)*311.)-.5)*.022*(1.-.6*c.g);gl_FragColor=vec4(c,1.);}`,{t:U(null),ao:U(null),bl:U(null),tD:U(null),iP:U(new T.Matrix4()),iV:U(new T.Matrix4()),pVP:U(new T.Matrix4()),cD:U([new T.Vector3(),new T.Vector3()]),cP:U([new T.Vector3(0,-99,0),new T.Vector3(0,-99,0)]),mb:U(0),ex:U(.96),tm:U(0),asp:U(1.7)});
+  this.pv=new T.Matrix4();this.has=0;this.lp=[null,null]}
+ size(w,h){for(const k of['rt','a','b'])this[k]?.dispose();this.lv?.forEach(l=>l.dispose());const o={type:T.HalfFloatType,minFilter:T.LinearFilter,magFilter:T.LinearFilter,depthBuffer:false};this.w=w;this.h=h;
+  this.rt=new T.WebGLRenderTarget(w,h,{type:T.HalfFloatType,samples:this.q.msaa??4,minFilter:T.LinearFilter,magFilter:T.LinearFilter,depthTexture:new T.DepthTexture(w,h,T.UnsignedIntType)});const a=w>>1,b=h>>1;this.a=new T.WebGLRenderTarget(a,b,o);this.b=new T.WebGLRenderTarget(a,b,o);this.lv=[];let x=w,y=h;for(let i=0;i<6;i++){x=Math.max(2,x>>1);y=Math.max(2,y>>1);this.lv.push(new T.WebGLRenderTarget(x,y,o));this.lv[i].u=new T.WebGLRenderTarget(x,y,o)}}
+ pass(m,t){this.quad.material=m;this.r.setRenderTarget(t);this.r.render(this.sc,this.cam)}
+ // cars: [{x,y,z}] where each car's middle is now, blur: share of a frame the shutter stays open
+ render(scene,cam,cars,blur){const r=this.r,v=r.getDrawingBufferSize(new T.Vector2());if(v.x!=this.w||v.y!=this.h)this.size(v.x,v.y);r.setRenderTarget(this.rt);r.render(scene,cam);cam.updateMatrixWorld();const iP=cam.projectionMatrixInverse;
+  const A=this.mAO.uniforms;A.tD.value=this.rt.depthTexture;A.iP.value.copy(iP);A.px.value.set(1/v.x,1/v.y);A.sc.value=cam.projectionMatrix.elements[5]*.5;this.pass(this.mAO,this.a);const B=this.mBl.uniforms;B.t.value=this.a.texture;B.d.value.set(2/v.x,0);this.pass(this.mBl,this.b);B.t.value=this.b.texture;B.d.value.set(0,2/v.y);this.pass(this.mBl,this.a);
+  const D=this.mDn.uniforms;let s=this.rt;for(let i=0;i<6;i++){const l=this.lv[i];D.t.value=s.texture;D.px.value.set(.5/s.width,.5/s.height);D.th.value=i?0:1.35;this.pass(this.mDn,l);s=l}
+  const Q=this.mUp.uniforms;s=this.lv[5];for(let i=4;i>=0;i--){const l=this.lv[i];Q.t.value=l.texture;Q.b.value=s.texture;Q.px.value.set(1/s.width,1/s.height);this.pass(this.mUp,l.u);s=l.u}
+  const F=this.mF.uniforms;F.t.value=this.rt.texture;F.ao.value=this.a.texture;F.bl.value=s.texture;F.tD.value=this.rt.depthTexture;F.iP.value.copy(iP);F.iV.value.copy(cam.matrixWorld);F.ex.value=r.toneMappingExposure;F.tm.value=(F.tm.value+1)%997;F.asp.value=v.x/v.y;
+  const vp=new T.Matrix4().multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);F.pVP.value.copy(this.has?this.pv:vp);let jump=0;for(let i=0;i<2;i++){const c=cars[i],l=this.lp[i];if(c){F.cP.value[i].copy(c);if(l){F.cD.value[i].copy(c).sub(l);if(F.cD.value[i].length()>4)jump=1}else F.cD.value[i].set(0,0,0);this.lp[i]=c.clone()}else{F.cP.value[i].set(0,-99,0);this.lp[i]=null}}
+  F.mb.value=this.has&&!jump?blur:0;this.pv.copy(vp);this.has=1;this.pass(this.mF,null)}
+ cut(){this.has=0}
+}

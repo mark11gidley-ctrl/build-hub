@@ -1,0 +1,12 @@
+// Mirrors that show what is really behind the car. Each one is a small second picture, taken from where your eye would be on the far side of the glass, through a window the size of the mirror.
+import * as T from './three.module.min.js';
+const WIDE={mirL:1.25,mirR:1.75,mirI:1.15};// the passenger side is curved to see more, as on a real car
+export class Mirrors{
+ constructor(rend,q){this.r=rend;this.n=q.mir??1;this.k=q.mirK??1;this.cam=new T.PerspectiveCamera();this.rt={};this.turn=0;this.m=new T.Matrix4();this.a=new T.Vector3();this.b=new T.Vector3()}
+ target(k){return this.rt[k]||(this.rt[k]=new T.WebGLRenderTarget(512*this.k|0,(k=='mirI'?160:300)*this.k|0,{type:T.HalfFloatType,samples:4,minFilter:T.LinearFilter,magFilter:T.LinearFilter}))}
+ // which mirrors can be seen, and are big enough on screen to matter
+ update(scene,cam,views,before,after){if(!this.n)return 0;const l=[],E=cam.position,H=this.r.domElement.height,t=Math.tan(cam.fov*.008727);cam.updateMatrixWorld();for(const v of views){if(!v||!v.group.visible)continue;for(const k in v.mirU){const u=v.mirU[k],m=v===views[0]&&v.mirror(k);if(!m){u.uMi.value=0;continue}const d=this.a.subVectors(E,m.C),D=d.length(),f=d.dot(m.n);const px=m.h/(2*D*t)*H;this.b.copy(m.C).project(cam);if(f<.03||px<Math.max(20,H*.032)||this.b.z>1||Math.abs(this.b.x)>1.15||Math.abs(this.b.y)>1.15){u.uMi.value=0;continue}l.push([k,m,u,f,px])}}
+  if(!l.length)return 0;const s=this.r.shadowMap.autoUpdate,o=this.r.getRenderTarget(),tm=this.r.toneMapping;this.r.shadowMap.autoUpdate=false;this.r.toneMapping=T.NoToneMapping;before&&before();const c=Math.min(this.n,l.length);for(let j=0;j<l.length;j++){const[k,m,u,f]=l[(this.turn+j)%l.length];if(j>=c&&u.uMi.value)continue;const C=this.cam,w=m.w*.5*WIDE[k],h=m.h*.5*WIDE[k],e=this.a.copy(E).addScaledVector(m.n,-2*f);this.m.makeBasis(m.u,m.v,this.b.copy(m.n).negate());C.position.copy(e);C.quaternion.setFromRotationMatrix(this.m);C.updateMatrixWorld(true);this.b.subVectors(m.C,e);const x=this.b.dot(m.u),y=this.b.dot(m.v);C.near=f*1.001;C.far=900;C.projectionMatrix.makePerspective(x-w,x+w,y+h,y-h,C.near,C.far,this.r.coordinateSystem);C.projectionMatrixInverse.copy(C.projectionMatrix).invert();const R=this.target(k);u.uMi.value=0;this.r.setRenderTarget(R);this.r.clear();this.r.render(scene,C);u.tMi.value=R.texture;u.uMi.value=1}
+  this.turn=(this.turn+c)%l.length;after&&after();this.r.setRenderTarget(o);this.r.shadowMap.autoUpdate=s;this.r.toneMapping=tm;return c}
+ dispose(){for(const k in this.rt)this.rt[k].dispose();this.rt={}}
+}

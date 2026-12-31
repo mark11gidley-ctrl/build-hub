@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Smashcut</title>
+<meta name="description" content="A trailer maker for games. Add gameplay recordings, it finds the hits, cuts them to a beat it writes itself, adds title cards and sound, and saves a real MP4 in wide, tall or square. Everything runs in the browser and the clips stay on the device. Dark cutting-room look with a coral accent. Also known as video editor, gameplay montage maker, clip cutter.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<header><b>Smashcut</b><span>Game trailers from your own recordings</span></header>
+<main>
+<section id="stage" aria-label="Trailer">
+  <div id="screen"><video id="vid" playsinline controls preload="metadata"></video><div id="live" hidden></div><div id="busy" hidden><div id="busyBar"><i></i></div><p id="busyText"></p><button id="stop" class="ghost">Stop</button></div></div>
+  <p id="cap"></p>
+  <div id="strip" hidden aria-label="Shots in this trailer"></div>
+  <div id="shotEd" hidden></div>
+</section>
+<p id="note" role="status" hidden></p>
+<div id="steps">
+<section id="sClips"><h2>Clips</h2>
+  <p class="dim">Screen recordings from your phone or PC. They stay on this device, nothing is uploaded.</p>
+  <div class="row"><label class="btn main" for="file" tabindex="0">Add clips</label><input id="file" type="file" accept="video/*,.mkv,.mov,.mp4,.webm" multiple class="hide"><button id="sample" class="btn">Use the sample clips</button></div>
+  <ul id="clips"></ul>
+</section>
+<section id="sMoments" hidden><h2>Moments</h2>
+  <p class="dim">The best hits first, then calm shots for the opening. Tap one to drop it, press the star to force it in.</p>
+  <div id="moments"></div><button id="more" class="btn" hidden>Show the rest</button>
+</section>
+<section id="sWords"><h2>Words</h2>
+  <label>Game name<input id="title" maxlength="40" autocomplete="off" placeholder="Shown big at the end"></label>
+  <label>Line 1, in the quiet opening<input id="l0" maxlength="60" autocomplete="off" placeholder="Leave empty for no words"></label>
+  <label>Line 2, while it builds<input id="l1" maxlength="60" autocomplete="off"></label>
+  <label>Line 3, in the breath after the drop<input id="l2" maxlength="60" autocomplete="off"></label>
+  <label>Under the name<input id="sub" maxlength="70" autocomplete="off" placeholder="Where to play it, or a date"></label>
+  <label>Web address<input id="link" maxlength="70" autocomplete="off" inputmode="url"></label>
+  <h3>Lettering</h3><div id="fonts" class="pick" role="radiogroup" aria-label="Lettering"></div>
+  <h3>Colour</h3><div class="row"><div id="accents" class="pick" role="radiogroup" aria-label="Colour"></div><label class="inline">Your own<input id="accent" type="color" value="#ff4a2b"></label></div>
+  <div class="row"><label class="btn" for="logo" tabindex="0">Use a logo picture</label><input id="logo" type="file" accept="image/*" class="hide"><button id="noLogo" class="ghost" hidden>Remove logo</button></div>
+</section>
+<section id="sFeel"><h2>Music and shape</h2>
+  <div id="styles" role="radiogroup" aria-label="Music"></div>
+  <div class="row"><label class="btn" for="track" tabindex="0">Use my own track</label><input id="track" type="file" accept="audio/*" class="hide"><span id="trackName" class="dim">The music above is made on the spot by this page, so it is yours to post. With your own track, make sure you may use it.</span></div>
+  <h3>Length</h3><div id="lengths" class="pick" role="radiogroup" aria-label="Length"></div>
+  <h3>Shape</h3><div id="shapes" class="pick" role="radiogroup" aria-label="Shape"></div>
+  <h3>Picture</h3><div id="fits" class="pick" role="radiogroup" aria-label="Picture fit"></div>
+  <label class="slide">Trim the edges, to lose buttons and menus<output id="trimO"></output><input id="trim" type="range" min="0" max="20" step="1"></label>
+  <label class="slide">Game sound<output id="gvO"></output><input id="gv" type="range" min="0" max="160" step="5"></label>
+  <label class="slide">Music<output id="mvO"></output><input id="mv" type="range" min="0" max="140" step="5"></label>
+</section>
+<section id="sSave" hidden><h2>Save it</h2>
+  <div id="sizes" class="pick" role="radiogroup" aria-label="Size"></div><div id="rates" class="pick" role="radiogroup" aria-label="Frame rate"></div>
+  <p class="dim" id="sizeNote"></p>
+  <div class="row"><button id="full" class="btn main">Make the full video</button><button id="save" class="btn main" hidden>Save to this device</button></div>
+</section>
+</div>
+<footer>Video reading and writing by Mediabunny (MPL 2.0). Lettering: Anton, Barlow, Michroma and Cinzel (OFL 1.1). Music and hits are made by this page's own code.</footer>
+</main>
+<nav id="bar"><button id="cut" class="btn main" disabled>Cut the trailer</button><button id="again" class="btn" hidden>Different cut</button></nav>
+<script type="module" src="app.js"></script>
+</body></html>

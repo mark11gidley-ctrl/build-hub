@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>STREETFALL</title>
+<meta name="description" content="STREETFALL is a realistic 3D city sandbox game set on one daytime city block. You walk or drive, fight, shoot and use sandbox tools while traffic and pedestrians react, ragdoll and bleed, and buildings break apart and collapse floor by floor. It plays with mouse and keys or touch controls, like an open-world physics sandbox.">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#9aa4ad;color:#f2f2f2;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+canvas{display:block}
+#loading{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#1c1f23;z-index:50;transition:opacity .4s}
+#loading.hidden{opacity:0;pointer-events:none}
+#loading h1{font:900 clamp(34px,8vw,64px)/1 system-ui;letter-spacing:.16em;margin:0 0 6px;color:#e9e4da}
+#loading p{margin:0 0 22px;opacity:.6;font-size:13px;letter-spacing:.08em}
+#loadbar{width:min(320px,70vw);height:4px;background:#333;border-radius:2px;overflow:hidden}#loadbar i{display:block;height:100%;width:0;background:#d0453a;transition:width .2s}
+#loadtxt{margin-top:10px;font-size:12px;opacity:.55}#err{margin-top:10px;color:#ff7a6a;font-size:12px;max-width:80vw;text-align:center}
+#start{margin-top:22px;padding:12px 28px;border-radius:10px;border:0;background:#c9392f;color:#fff;font:800 15px system-ui;letter-spacing:.08em;display:none}
+#hud{position:fixed;inset:0;pointer-events:none;z-index:5}
+#hud .x{position:absolute;left:50%;top:50%;width:20px;height:20px;margin:-10px 0 0 -10px}
+#hud .x:before,#hud .x:after{content:"";position:absolute;background:rgba(255,255,255,.9);box-shadow:0 0 2px #000}
+#hud .x:before{left:9px;top:0;width:2px;height:20px}#hud .x:after{top:9px;left:0;height:2px;width:20px}
+#hud .x.hot:before,#hud .x.hot:after{background:#ff4a3a}#hud .x.off{display:none}
+#hud .bars{position:absolute;left:max(10px,env(safe-area-inset-left));top:max(10px,env(safe-area-inset-top));width:min(230px,42vw);text-shadow:0 1px 2px #000}
+#hud .bar{height:8px;border-radius:4px;background:rgba(0,0,0,.5);overflow:hidden;margin:3px 0;border:1px solid rgba(255,255,255,.15)}
+#hud .bar i{display:block;height:100%;background:#d8473b;transition:width .15s}#hud .bar.bl i{background:#7a1018}#hud .bar.sp i{background:#d9c26a}
+#hud .who{font:700 12px system-ui;letter-spacing:.05em}#hud .sub{font:600 11px system-ui;opacity:.8;margin-top:3px}
+#hud .toast{position:absolute;left:50%;top:max(14px,env(safe-area-inset-top));transform:translateX(-50%);font:700 13px system-ui;background:rgba(0,0,0,.55);padding:7px 12px;border-radius:8px;opacity:0;transition:opacity .25s;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
+#hud .toast.on{opacity:1}
+#hud .feed{position:absolute;right:max(10px,env(safe-area-inset-right));top:calc(max(10px,env(safe-area-inset-top)) + 46px);text-align:right;font:600 11px system-ui;text-shadow:0 1px 2px #000;opacity:.9}
+#hud .feed div{margin-bottom:2px}
+#hud .hurt{position:absolute;inset:0;box-shadow:inset 0 0 160px rgba(160,0,0,1);opacity:0}
+#hud .speedo{position:absolute;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);font:800 22px system-ui;text-shadow:0 1px 3px #000;display:none}
+#hud .speedo small{font-size:11px;opacity:.7;margin-left:3px}
+#hud .top{position:absolute;right:max(10px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));display:flex;gap:6px;pointer-events:auto}
+#hud .top button,#menu button,.pill{border-radius:8px;padding:8px 11px;font:700 12px system-ui;background:rgba(28,30,34,.72);border:1px solid rgba(255,255,255,.18);color:#fff}
+#hud .pad button{position:absolute;pointer-events:auto;border-radius:50%;width:60px;height:60px;padding:0;font:800 11px system-ui;background:rgba(28,30,34,.6);border:1px solid rgba(255,255,255,.2);color:#fff}
+#hud .pad button.dn{background:rgba(201,57,47,.85)}
+#hud .pad{position:absolute;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));width:210px;height:210px;display:none}
+#hud .b-a{right:0;bottom:0;width:84px!important;height:84px!important;font-size:13px!important;background:rgba(170,40,32,.72)!important}
+#hud .b-b{right:92px;bottom:4px}#hud .b-c{right:6px;bottom:92px}#hud .b-d{right:84px;bottom:80px;width:52px!important;height:52px!important}
+#hud .b-e{right:146px;bottom:120px;width:48px!important;height:48px!important;font-size:10px!important}#hud .b-f{right:156px;bottom:64px;width:48px!important;height:48px!important;font-size:10px!important}
+#hud .b-g{right:96px;bottom:146px;width:48px!important;height:48px!important;font-size:10px!important}
+#hud .stick{position:absolute;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;border:2px solid rgba(255,255,255,.25);background:rgba(0,0,0,.15);display:none}
+#hud .stick i{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px 0 0 -24px;border-radius:50%;background:rgba(255,255,255,.38)}
+#hud .help{position:absolute;left:50%;bottom:max(8px,env(safe-area-inset-bottom));transform:translateX(-50%);font:600 11px system-ui;opacity:.75;text-shadow:0 1px 2px #000;white-space:nowrap}
+body.touch #hud .pad{display:block}body.touch #hud .help{display:none}
+#hud .dead{position:absolute;left:50%;top:36%;transform:translate(-50%,-50%);text-align:center;display:none;pointer-events:auto}
+#hud .dead b{display:block;font:900 30px system-ui;color:#e0403a;letter-spacing:.08em;text-shadow:0 2px 8px #000;margin-bottom:10px}
+#hud .dead button{margin:0 4px;border-radius:8px;padding:10px 16px;font:700 13px system-ui;background:rgba(28,30,34,.8);border:1px solid rgba(255,255,255,.2);color:#fff}
+#menu{position:fixed;inset:0;background:rgba(14,16,19,.82);backdrop-filter:blur(6px);z-index:20;display:none;overflow:auto;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 24px max(16px,env(safe-area-inset-left))}
+#menu.open{display:block}
+#menu h2{font:800 13px system-ui;letter-spacing:.12em;opacity:.65;margin:18px 0 8px}
+#menu .grid{display:flex;flex-wrap:wrap;gap:7px}
+#menu button.on{background:#c9392f;border-color:#e86a5f}
+#menu .row{display:flex;align-items:center;gap:10px;margin:8px 0;font:600 13px system-ui}
+#menu input[type=range]{flex:1;max-width:280px}
+#menu .close{position:sticky;top:0;float:right;font-size:14px;padding:9px 14px}
+#menu .info{font:500 12px/1.5 system-ui;opacity:.75;max-width:640px}
+</style>
+<script type="importmap">{"imports":{"three":"./lib/three.module.js","three/addons/":"./lib/jsm/"}}</script>
+</head>
+<body>
+<div id="loading"><h1>STREETFALL</h1><p>A REALISTIC CITY SANDBOX</p><div id="loadbar"><i></i></div><div id="loadtxt">Starting…</div><div id="err"></div><button id="start">PLAY</button></div>
+<script type="module" src="./js/main.js"></script>
+</body>
+</html>

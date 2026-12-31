@@ -1,0 +1,13 @@
+KAGEBURST credits
+
+Game code, arenas, effects, moves, sounds and music: made for this game.
+
+three.js, copyright 2010-2026 three.js authors, MIT licence. Full text in three.LICENSE.txt. https://github.com/mrdoob/three.js
+
+Fighter base models: VRoid Studio sample models by pixiv, released as CC0 (each file's own licence field says CC0).
+Copies taken from https://github.com/madjin/vrm-samples. Colours, outfits, hair, gear, proportions and names were changed for this game.
+
+Base animation clips: Mesh2Motion by Scott Petrovic and contributors, CC0 1.0. https://github.com/scottpetrovic/mesh2motion-app
+The fighting moves were rebuilt from single poses of these clips.
+
+Fonts: Reggae One and Barlow Condensed, SIL Open Font License 1.1, from the Fontsource packages.
