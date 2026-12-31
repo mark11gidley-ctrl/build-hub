@@ -124,7 +124,7 @@ const h=(t,p,...k)=>{const e=document.createElement(t);for(const a in p||{}){con
 /* groups, in the order they show: name */
 const G={smart:['Smarter enemies and worlds'],make:['Build games faster'],play:['New stuff to play'],train:['Train an AI and watch'],inside:['See how AI thinks'],own:['Run your own AI'],agents:['Prompts, plans and agents'],pc:['Helpers for PC and phone'],test:['Test and fix builds'],ship:['Show off and release'],school:['Security and school'],hw:['Real hardware']};
 const OLD={game:'make',ai:'train',skill:'agents',tool:'pc',hw:'hw'};
-const grp=i=>G[i.group]?i.group:OLD[i.kind]||'pc';
+const grp=i=>G[i.group]?i.group:i.kind?OLD[i.kind]||'pc':'';   // a name-only job has no kind
 const GRIP='<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="7" cy="4" r="1.8"/><circle cx="13" cy="4" r="1.8"/><circle cx="7" cy="10" r="1.8"/><circle cx="13" cy="10" r="1.8"/><circle cx="7" cy="16" r="1.8"/><circle cx="13" cy="16" r="1.8"/></svg>';
 let D={ideas:[],line:[],finished:[]}, by=new Map(), order=[], marks=new Map();
 let view='all', kind='', open='', ready=false, dragging=false;
@@ -185,7 +185,7 @@ let hid=false;
 function paintList(){
   const q=$('q').value.trim().toLowerCase(), num=q.replace(/^(#|no\.? ?)/,''), no=id=>(marks.get(id)||{}).no===true;
   let ids=order.filter(id=>q||free(id));
-  if(q)ids=ids.filter(id=>{const i=by.get(id);return /^\d+$/.test(num)?id===num:(id+' '+i.name+' '+i.what+' '+(i.first||'')).toLowerCase().includes(q)});
+  if(q)ids=ids.filter(id=>{const i=by.get(id);return /^\d+$/.test(num)?id===num:(id+' '+i.name+' '+(i.what||'')+' '+(i.first||'')).toLowerCase().includes(q)});
   else{ if(view==='new')ids=ids.slice(0,30); if(view==='quick')ids=ids.filter(id=>by.get(id).size==='small') }
   if(kind)ids=ids.filter(id=>grp(by.get(id))===kind);
   const n=q?0:ids.filter(no).length; if(!q&&!hid)ids=ids.filter(id=>!no(id));
