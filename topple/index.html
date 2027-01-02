@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Topple</title>
+<meta name="claude:search" content="Topple is a 3D building demolition puzzle game. You strap charges to columns, set their delays, press Fire and watch the structure fail under its own weight, with slow motion and replay. Late-sun demolition site look with concrete, dust and orange charges. Similar to controlled demolition or Blast Engineer style physics puzzlers.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Strap charges to the columns, set the delays and bring the building down where you want it.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800&family=Barlow:wght@500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./three.module.min.js"}}</script>
+</head>
+<body>
+<canvas id="view" aria-label="The demolition site. Tap a column to add a charge, drag to look around."></canvas>
+<div id="load"><h1>Topple</h1><p id="loadt">Pouring the concrete</p></div>
+<header id="head">
+  <div id="job"><h2 id="name"></h2><p id="ask"></p><p id="tip"></p></div>
+  <button id="jobs" type="button">Jobs</button>
+</header>
+<div id="side" role="group" aria-label="View">
+  <button id="skin" type="button" aria-pressed="true">See inside</button>
+  <button id="loads" type="button" aria-pressed="false">Loads</button>
+  <button id="sound" type="button" aria-pressed="true">Sound</button>
+</div>
+<div id="yard" hidden>
+  <div class="seg" role="group" aria-label="Kind"><button type="button" data-kind="frame" aria-pressed="true">Building</button><button type="button" data-kind="stack" aria-pressed="false">Smokestack</button></div>
+  <label>Floors <input id="yn" type="range" min="2" max="12" value="8"><output id="ynv">8</output></label>
+  <label class="fr">Length <input id="yx" type="range" min="1" max="5" value="3"><output id="yxv">3</output></label>
+  <label class="fr">Depth <input id="yz" type="range" min="1" max="3" value="2"><output id="yzv">2</output></label>
+</div>
+<footer id="plan">
+  <div id="delay"><button id="dm" type="button" aria-label="Shorter delay">−</button><div><b id="dv">0.00 s</b><span>Delay for the next charge</span></div><button id="dp" type="button" aria-label="Longer delay">+</button></div>
+  <div id="count"><b id="cn">0</b><span id="cm">of 9 charges</span></div>
+  <button id="undo" type="button">Undo</button><button id="clear" type="button">Clear</button>
+  <button id="fire" type="button">Fire</button>
+</footer>
+<footer id="run" hidden>
+  <div class="seg" role="group" aria-label="Speed"><button type="button" data-sp="1" aria-pressed="true">Real time</button><button type="button" data-sp=".35" aria-pressed="false">Slow</button><button type="button" data-sp=".1" aria-pressed="false">Slowest</button></div>
+  <label id="scrubl" hidden><span class="vh">Replay position</span><input id="scrub" type="range" min="0" max="1000" value="0"></label>
+  <button id="play" type="button" hidden>Watch again</button>
+  <button id="again" type="button">Back to the plan</button>
+</footer>
+<section id="card" role="dialog" aria-labelledby="ch" hidden>
+  <h2 id="ch"></h2><ol id="stars"></ol>
+  <div class="row"><button id="c1" type="button">Watch it again</button><button id="c2" type="button">Change the plan</button><button id="c3" type="button" class="go">Next job</button></div>
+</section>
+<dialog id="list" aria-labelledby="lh"><h2 id="lh">Jobs</h2><ul id="ll"></ul><button id="lx" type="button">Close</button></dialog>
+<script type="module" src="game.js"></script>
+</body>
+</html>

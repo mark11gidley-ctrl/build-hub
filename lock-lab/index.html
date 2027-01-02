@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Lock Lab</title>
+<meta name="claude:search" content="Lock Lab is a 3D lock picking trainer with the side of the lock cut away. You hold tension on the wrench, push pins with the pick and see why each one binds, sets or jams, across five locks with plain, spool and serrated pins. Brass and steel on a teal cutting mat. Similar to a lockpicking simulator or locksport practice app.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Pick real style locks in 3D with the side cut away, so you see why each pin sets.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@600;700&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./three.module.min.js"}}</script>
+</head>
+<body>
+<canvas id="view" aria-label="A lock cut in half. Move under the pins to push them up."></canvas>
+<div id="labels" aria-hidden="true"></div>
+<div id="load"><h1>Lock Lab</h1><p id="loadt">Cutting the lock in half</p></div>
+<header>
+  <div id="title"><h1 id="name">Lock Lab</h1><p id="note"></p></div>
+  <nav id="tabs" aria-label="Locks"></nav>
+</header>
+<div id="wrench">
+  <label for="ten">Tension</label>
+  <input id="ten" type="range" min="0" max="100" value="0" orient="vertical" aria-valuetext="none">
+  <output id="tenv">None</output>
+  <button id="drop" type="button">Let go</button>
+</div>
+<div id="tools">
+  <button id="cut" type="button" aria-pressed="true">Cutaway</button>
+  <button id="snd" type="button" aria-pressed="true">Sound</button>
+  <button id="fresh" type="button">New pins</button>
+  <button id="how" type="button">How it works</button>
+</div>
+<footer><p id="hint" role="status"></p><p id="stat"></p></footer>
+<section id="win" role="dialog" aria-labelledby="wh" hidden><h2 id="wh">Open</h2><p id="wt"></p><div><button id="w1" type="button">Again, new pins</button><button id="w2" type="button" class="go">Next lock</button></div></section>
+<dialog id="help" aria-labelledby="hh"><h2 id="hh">How it works</h2>
+<ol><li><b>Set some tension.</b> Use the slider on the left, the mouse wheel, or W and S. About a third is plenty.</li><li><b>Find the stiff pin.</b> Slide the pick along. Springy pins bounce. One pin barely moves, and that one is binding.</li><li><b>Push it until it clicks.</b> Its two halves meet the edge of the plug, the plug turns a hair, and the pin stays set.</li><li><b>Find the next stiff pin.</b> Do that until nothing is left to bind, and the plug turns.</li></ol>
+<p><b>Went too far?</b> Let the tension go and the pins drop. Then start over with a lighter touch.</p>
+<p><b>Plug turned a lot but won't open?</b> That's a spool pin. Ease off the tension a little and keep pushing until the plug backs up and the pin sets for real.</p>
+<p><b>Ready for a real test?</b> Turn Cutaway off and go by sound and feel.</p>
+<p class="dim">Only pick locks that belong to you, and never one you rely on. Picking can wear it out.</p>
+<button id="hx" type="button">Got it</button></dialog>
+<script type="module" src="game.js"></script>
+</body>
+</html>

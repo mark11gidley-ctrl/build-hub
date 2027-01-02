@@ -8,9 +8,9 @@ Games, apps and small tools you can open in the browser or download. All free, n
 
 ## What's here
 
-- **Games:** an anime arena fighter, a soft-body crash sim, ship sinking in 2D and 3D, a falling-sand world and gore ragdoll sandboxes.
+- **Games:** an anime arena fighter, a building demolition game, a lock picking trainer, a soft-body crash sim, ship sinking in 2D and 3D, a falling-sand world and gore ragdoll sandboxes.
 - **Apps:** CODE RUNNER runs Python, JavaScript and HTML in the page. Gridward checks suspicious links and messages and teaches security. Smashcut cuts gameplay clips into trailers.
-- **Learning:** train a tiny neural net and watch it learn, or breed a family from real human genome data.
+- **Learning:** train a tiny neural net and watch it learn, breed creatures that learn to walk, or breed a family from real human genome data.
 - **Downloads:** Android apps, Windows apps, offline copies of the ship sims and seven skill files for Claude.
 - **Idea board:** over 300 things that could get built next. Read them, save the ones you like, or share one.
 
